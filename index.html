@@ -10317,6 +10317,7 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
       <!-- SETTINGS — the account page, rendered in place rather than duplicated -->
       <section class="dh-panel" id="dpanel-settings" role="tabpanel">
         <div id="dh-settings-body"><div class="loading">Loading…</div></div>
+        <div class="nset-card" style="margin-top:16px"><div class="np-sec" id="dh-chat-set"></div></div>
       </section>
     </div>
 
@@ -29436,6 +29437,7 @@ function dhShow(tab){
   if(tab === 'settings' && typeof renderAccountPage === 'function'){
     renderAccountPage(false, 'dh-settings-body');
   }
+  if(tab === 'settings' && typeof wcabSyncSettings === 'function') wcabSyncSettings();   // the chat bubble switch
 }
 
 document.addEventListener('click', (ev)=>{
@@ -46496,7 +46498,7 @@ function wcaBadgesHTML(name){
   @keyframes wcab-in{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
   .wcab-panel.full{position:relative; right:auto; bottom:auto; left:auto; width:100%; max-width:760px; margin:0 auto;
     height:calc(100dvh - 220px); min-height:440px; animation:none; z-index:1;}
-  .wcab-head{display:flex; align-items:center; gap:6px; padding:10px 10px 0 12px; border-bottom:1px solid var(--line); flex:0 0 auto;}
+  .wcab-head{display:flex; align-items:center; gap:6px; padding:6px 10px 0 12px; border-bottom:1px solid var(--line); flex:0 0 auto;}
   .wcab-tabs{display:flex; gap:4px; flex:1; min-width:0;}
   .wcab-tab{position:relative; background:transparent; border:0; border-bottom:3px solid transparent; color:var(--muted); cursor:pointer;
     padding:8px 10px 9px; font-family:var(--font-cond); font-size:16px; font-weight:700; letter-spacing:1px; text-transform:uppercase; white-space:nowrap;}
@@ -46506,7 +46508,17 @@ function wcaBadgesHTML(name){
   .wcab-tab .wcab-tn[hidden]{display:none;}
   .wcab-ic{background:transparent; border:0; color:var(--muted); cursor:pointer; font-size:20px; padding:6px; line-height:1;}
   .wcab-ic:hover{color:var(--txt);}
-  .wcab-panel.full .wcab-ic.only-float{display:none;}
+  .wcab-panel.full .only-float{display:none !important;}
+  /* the top bar of the floating window: clearly labeled Minimize and Remove buttons */
+  .wcab-top{display:flex; align-items:center; gap:8px; padding:10px 10px 10px 14px; border-bottom:1px solid var(--line); flex:0 0 auto;
+    background:rgba(var(--gold-rgb),.08);}
+  .wcab-top b{flex:1; min-width:0; font-family:var(--font-cond); font-size:17px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--gold);
+    display:flex; align-items:center; gap:7px; white-space:nowrap;}
+  .wcab-tb{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:38px; height:36px; padding:0 12px; border-radius:8px; cursor:pointer;
+    background:rgba(255,255,255,.04); border:1px solid rgba(var(--gold-rgb),.45); color:var(--txt); font-family:var(--font-cond); font-size:15px; font-weight:700;
+    letter-spacing:1px; text-transform:uppercase; line-height:1;}
+  .wcab-tb i{font-size:18px;}
+  .wcab-tb:hover{border-color:var(--gold); color:var(--gold);}
   .wcab-body{flex:1; min-height:0; display:flex; flex-direction:column;}
   .wcab-feed{flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:12px 12px 6px;}
   .wcab-note{font-family:var(--font-body); font-size:14px; line-height:1.5; color:var(--muted); text-align:center; padding:22px 14px;}
@@ -46586,13 +46598,16 @@ function wcaBadgesHTML(name){
   <i class="ti ti-message-circle-2" aria-hidden="true"></i><span class="wcab-n" id="wcab-n" hidden></span>
 </button>
 <div class="wcab-panel" id="wcab-panel" role="dialog" aria-label="Chat and messages" hidden>
+  <div class="wcab-top only-float">
+    <b><i class="ti ti-message-circle-2" aria-hidden="true"></i> WCA Chat</b>
+    <button class="wcab-tb" type="button" onclick="wcabClose()" title="Minimize back to the bubble"><i class="ti ti-minus" aria-hidden="true"></i> Minimize</button>
+    <button class="wcab-tb" type="button" onclick="wcabRemove()" aria-label="Remove the chat bubble" title="Remove the bubble (bring it back from your Dashboard settings)"><i class="ti ti-x" aria-hidden="true"></i></button>
+  </div>
   <div class="wcab-head">
     <div class="wcab-tabs" role="tablist">
       <button class="wcab-tab" type="button" data-t="all" role="tab" onclick="wcabTab('all')"><i class="ti ti-messages" aria-hidden="true"></i> All Chat</button>
       <button class="wcab-tab" type="button" data-t="dm" role="tab" onclick="wcabTab('dm')"><span id="wcab-dmlabel">Message Admin</span><span class="wcab-tn" id="wcab-tn" hidden></span></button>
     </div>
-    <button class="wcab-ic only-float" type="button" onclick="wcabClose()" aria-label="Minimize" title="Minimize"><i class="ti ti-minus"></i></button>
-    <button class="wcab-ic only-float" type="button" onclick="wcabRemove()" aria-label="Remove the chat bubble" title="Remove (turn it back on in Notification Settings)"><i class="ti ti-x"></i></button>
   </div>
   <div class="wcab-body" id="wcab-body"></div>
 </div>
@@ -46668,7 +46683,7 @@ function wcabRemove(){
   WCAB.off = true;
   try{ localStorage.setItem('wca-chat-off', '1'); }catch(e){}
   wcabClose();
-  if(typeof wcaToast === 'function') wcaToast('Chat bubble removed', 'Turn it back on any time in Notification Settings.');
+  if(typeof wcaToast === 'function') wcaToast('Chat bubble removed', 'Turn it back on any time in your Dashboard, under Settings.');
   wcabSyncSettings();
 }
 function wcabSetOff(off){
@@ -46991,7 +47006,7 @@ function wcabPageEnter(){
   const ft = wcabEl('wcab-pagefoot');
   if(ft) ft.innerHTML = WCAB.off ? '' : '<button class="wcab-pill" type="button" onclick="wcabRemove();wcabPageFoot()"><i class="ti ti-eye-off"></i> Hide the chat bubble</button>';
 }
-function wcabPageFoot(){ const ft = wcabEl('wcab-pagefoot'); if(ft) ft.innerHTML = WCAB.off ? '<p class="np-p" style="text-align:center">The chat bubble is hidden. Turn it back on in <a href="/notifications">Notification Settings</a>.</p>' : ''; }
+function wcabPageFoot(){ const ft = wcabEl('wcab-pagefoot'); if(ft) ft.innerHTML = WCAB.off ? '<p class="np-p" style="text-align:center">The chat bubble is hidden. Turn it back on in your <a href="/dash">Dashboard</a>, under Settings.</p>' : ''; }
 function wcabPageLeave(){
   const p = wcabEl('wcab-panel');
   if(!p || !WCAB.host || p.parentNode !== WCAB.host) return;
@@ -47079,12 +47094,15 @@ function wcaLockedNote(){
 }
 
 /* ---------- Notification Settings page ---------- */
+// the same switch on the Notification Settings page and in Dashboard > Settings
 function wcabSyncSettings(){
-  const box = wcabEl('nset-chat'); if(!box) return;
-  box.innerHTML = `<div class="np-eyebrow">Chat bubble</div>
-    <label class="np-sw"><i class="ti ti-message-circle-2"></i><span>Show the chat bubble on every page (All Chat and Message Admin)</span>
-      <input type="checkbox" ${WCAB.off ? '' : 'checked'} onchange="wcabSetOff(!this.checked)"></label>
-    <p class="np-p" style="margin:6px 0 0;font-size:14px;color:var(--muted)">A new message from the admin always brings it back.</p>`;
+  ['nset-chat', 'dh-chat-set'].forEach(id=>{
+    const box = wcabEl(id); if(!box) return;
+    box.innerHTML = `<div class="np-eyebrow">Chat bubble</div>
+      <label class="np-sw"><i class="ti ti-message-circle-2"></i><span>Show the chat bubble on every page (All Chat and Message Admin)</span>
+        <input type="checkbox" ${WCAB.off ? '' : 'checked'} onchange="wcabSetOff(!this.checked)"></label>
+      <p class="np-p" style="margin:6px 0 0;font-size:14px;color:var(--muted)">A new message from the admin always brings it back.</p>`;
+  });
 }
 function wcaNotifSettingsOpen(){
   if(typeof npRenderDevice === 'function') npRenderDevice();
