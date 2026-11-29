@@ -8476,6 +8476,25 @@ div.ed-ce-old small{color:var(--muted); margin-left:8px;}
   .pm-trait.unset input[type=range]{opacity:.45;}
   .pm-trait-clear{background:none; border:0; padding:2px 4px; color:var(--muted, #8a8a86); font:inherit; font-size:14px; cursor:pointer; text-decoration:underline;}
   .pm-trait.unset .pm-trait-clear{visibility:hidden;}
+  .tr-list{display:flex; flex-direction:column; gap:10px; margin:6px 0 14px;}
+  .tr-row, .tr-edit{display:grid; grid-template-columns:minmax(0,1fr) 46px minmax(110px,2.2fr) 46px minmax(0,1fr); align-items:center; gap:10px;}
+  .tr-w{font-family:var(--font-cond, 'Barlow Condensed', sans-serif); font-weight:600; letter-spacing:1px; text-transform:uppercase; font-size:15px; color:var(--muted, #8a8a86); overflow-wrap:anywhere;}
+  .tr-wl{text-align:right;}
+  .tr-w.on{color:var(--txt, #f2f2f0);}
+  .tr-n{text-align:center; font-variant-numeric:tabular-nums; font-size:16px; color:var(--muted, #8a8a86);}
+  .tr-n.on{color:var(--txt, #f2f2f0);}
+  .tr-track{position:relative; height:12px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.28);}
+  .tr-mid{position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:rgba(255,255,255,.75);}
+  .tr-fill{position:absolute; top:1px; bottom:1px;}
+  .tr-fill.l{right:50%; background:#d6243e;} .tr-fill.r{left:50%; background:#1ea7e6;}
+  .tr-edits{grid-template-columns:1fr !important;}
+  .tr-range{-webkit-appearance:none; appearance:none; width:100%; height:12px; margin:8px 0; border:1px solid rgba(255,255,255,.28); border-radius:0; outline:none; cursor:pointer;}
+  .tr-range::-webkit-slider-thumb{-webkit-appearance:none; appearance:none; width:8px; height:22px; background:#fff; border:0; box-shadow:0 0 6px rgba(0,0,0,.6);}
+  .tr-range::-moz-range-thumb{width:8px; height:22px; background:#fff; border:0; border-radius:0;}
+  .tr-range::-moz-range-track{background:transparent;}
+  .tr-num{width:100%; padding:6px 4px !important; margin:0 !important; text-align:center; font-size:16px !important;}
+  .pm-trait.unset .tr-range, .pm-trait.unset .tr-num, .af-trait.unset .tr-range{opacity:.45;}
+  @media (max-width:640px){ .tr-row, .tr-edit{grid-template-columns:minmax(0,1fr) 40px minmax(80px,1.6fr) 40px minmax(0,1fr); gap:6px;} .tr-w{font-size:13px; letter-spacing:.5px;} }
   .pm-tbars{display:flex; flex-direction:column; gap:12px; margin:4px 0 14px;}
   .pm-tbar{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:4px 10px; font-size:14.5px;}
   .pm-tbar-l{text-align:right; color:var(--muted, #8a8a86);} .pm-tbar-r{color:var(--muted, #8a8a86);}
@@ -8895,14 +8914,15 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
      socials moved to the footer at the bottom of every page. */
   nav .nav-off{display:none !important;}
   @media(min-width:761px){
-    header .head-inner{display:grid; grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr) 44px;
-      grid-template-areas:"x fp brand acts bell" "nav nav nav nav nav";
+    header .head-inner{display:grid; grid-template-columns:44px 44px minmax(0,1fr) auto minmax(0,1fr) 44px 44px;
+      grid-template-areas:"x y fp brand acts chat bell" "nav nav nav nav nav nav nav";
       align-items:center; column-gap:14px; row-gap:0; max-width:none; width:100%; box-sizing:border-box; margin:0;
       padding:12px clamp(20px,3vw,72px) 0;}
     header .brand{grid-area:brand; justify-self:center;}
     header .brand .logo-img{height:clamp(58px, 2.2vw + 30px, 86px);}
     header .nav-toggle{display:none !important;}
     header .notif-btn{grid-area:bell; justify-self:end; margin:0;}
+    header .notif-btn.hdr-chat{grid-area:chat;}
     header .head-right{display:contents;}
     header .head-right > nav{grid-area:nav; display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:2px;
       overflow-x:auto; overflow-y:hidden; scrollbar-width:none; min-width:0; padding:4px 0 6px; scroll-behavior:smooth;}
@@ -8928,7 +8948,7 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
   }
   /* a narrower computer: the side buttons get smaller before anything wraps */
   @media(min-width:761px) and (max-width:1180px){
-    header .head-inner{grid-template-columns:40px minmax(0,1fr) auto minmax(0,1fr) 40px; column-gap:10px;}
+    header .head-inner{grid-template-columns:40px 40px minmax(0,1fr) auto minmax(0,1fr) 40px 40px; column-gap:10px;}
     /* Donate and Get the App become icon buttons (they keep their tooltip) */
     header .head-actions .donate-btn{font-size:0; gap:0; padding:9px 11px;}
     header .head-actions .donate-btn i{font-size:18px;}
@@ -9938,6 +9958,12 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
   border-radius:50%; background:var(--gold); border:2px solid #111; box-shadow:0 0 10px rgba(var(--gold-rgb),.7);}
 #page-apply .af-trait input[type=range]::-moz-range-thumb{width:18px; height:18px; border-radius:50%; background:var(--gold);
   border:2px solid #111; box-shadow:0 0 10px rgba(var(--gold-rgb),.7);}
+#page-apply .af-trait input.tr-range{height:12px; margin:8px 0; border:1px solid rgba(255,255,255,.28); border-radius:0;}
+#page-apply .af-trait input.tr-range::-webkit-slider-runnable-track{height:auto; background:transparent; border-radius:0;}
+#page-apply .af-trait input.tr-range::-moz-range-track{height:auto; background:transparent;}
+#page-apply .af-trait input.tr-range::-webkit-slider-thumb{width:8px; height:22px; margin-top:0; border-radius:0; background:#fff; border:0; box-shadow:0 0 6px rgba(0,0,0,.6);}
+#page-apply .af-trait input.tr-range::-moz-range-thumb{width:8px; height:22px; border-radius:0; background:#fff; border:0;}
+#page-apply .af-trait .tr-num{background:var(--panel, rgba(0,0,0,.3)); color:var(--txt, #f2f2f0); border:1px solid var(--line); border-radius:6px;}
 #page-apply .af-trait-val{text-align:center; font-family:var(--font-body); font-size:14px; color:var(--gold);}
 @media(min-width:900px){
   #page-apply .af-traits{display:grid; grid-template-columns:1fr 1fr; gap:0 14px;}
@@ -10087,6 +10113,9 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
     <div class="brand">
       <img class="logo-img" src="brand/wca-logo-sm.png" alt="WCA, World Championship Alliance" width="62" height="58">
     </div>
+    <!-- messages (Nov 2026): the chat icon lives in the header next to the bell, on every page.
+         It replaced the floating chat bubble. Computers: opens the chat window under it. Phones: opens /messages. -->
+    <button class="notif-btn hdr-chat" id="hdrChatBtn" type="button" onclick="wcabToggle()" aria-label="Chat and messages" title="Chat and messages" hidden><i class="ti ti-message-circle-2"></i><span class="notif-count" id="hdrChatCount" hidden></span></button>
     <!-- notifications bell: shown once the notifications table exists (NOTIFICATIONS block near the end) -->
     <button class="notif-btn" id="notifBtn" type="button" onclick="wcaNotifToggle()" aria-label="Notifications" title="Notifications" hidden><i class="ti ti-bell"></i><span class="notif-dot" id="notifDot" hidden></span><span class="notif-count" id="notifCount" hidden></span></button>
     <button class="nav-toggle" id="navToggle" aria-label="Menu" onclick="toggleNav()"><i class="ti ti-menu-2"></i></button>
@@ -13263,6 +13292,7 @@ function csSelect(name){
     fieldRow('Weight', w.weight),
     fieldRow('From', w.from_loc),
     (typeof window.muThemeRow === 'function' ? window.muThemeRow(w, theme) : (theme ? `<div class="pf-row"><span class="pf-lbl">Theme</span><span class="pf-val">${theme}</span></div>` : '')),
+    fieldRow('In-game song', w.game && w.game.ingame_song),  // filled from the admin CAW Vault
     fieldRow('Signatures', w.signatures),
     fieldRow('Finishers', w.finishers),
     (typeof wcaGameRows==='function' ? wcaGameRows(w) : ''),
@@ -13722,6 +13752,7 @@ function openProfile(w){
     fieldRow('Weight', w.weight),
     fieldRow('From', w.from_loc),
     (typeof window.muThemeRow === 'function' ? window.muThemeRow(w, theme) : (theme ? `<div class="pf-row"><span class="pf-lbl">Theme</span><span class="pf-val">${theme}</span></div>` : '')),
+    fieldRow('In-game song', w.game && w.game.ingame_song),  // filled from the admin CAW Vault
     fieldRow('Signatures', w.signatures),
     fieldRow('Finishers', w.finishers),
     (typeof wcaGameRows==='function' ? wcaGameRows(w) : ''),
@@ -17822,8 +17853,9 @@ async function loadApply(){
 
 /* The six personality pairs, in the same left/right order as the
    personality sliders in WWE 2K. Stored on the application as
-   personality_traits = { egotistical_prideful: -2 … 2, … } where a
-   negative number leans left, a positive number leans right, 0 = middle. */
+   personality_traits = { egotistical_prideful: -100 … 100, …, _s:100 } where a
+   negative number leans left, a positive number leans right, 0 = middle.
+   Applications from before Nov 2026 used -3 … 3 (no _s); trScale() converts them. */
 const APPLY_TRAITS = [
   ['egotistical_prideful',    'Egotistical',  'Prideful'],
   ['disrespectful_respectful','Disrespectful','Respectful'],
@@ -17833,11 +17865,23 @@ const APPLY_TRAITS = [
   ['aggressive_disciplined',  'Aggressive',   'Disciplined']
 ];
 let APPLY_HOMETOWN = '';        // real / unknown / fictional
-function applyTraitWord(v, left, right){
-  v = Number(v)||0;
-  if(v === 0) return 'Right in the middle';
-  const w = v < 0 ? left : right, a = Math.abs(v);
-  return a === 1 ? 'A little ' + w.toLowerCase() : (a === 2 ? w : 'Very ' + w.toLowerCase());
+function applyTraitWord(v, left, right){ return trWord(Math.max(-100, Math.min(100, Math.round(Number(v) || 0))), left, right); }
+// game style slider on the Apply form (same as the profile editors): 100 each way, 0 is the middle
+function applyTrShow(k, skip){
+  const t = APPLY_TRAITS.find(x => x[0] === k); const el = document.getElementById('af_tr_'+k); if(!t || !el) return;
+  const v = Math.max(-100, Math.min(100, Math.round(Number(el.value) || 0)));
+  el.style.background = trRangeBg(v);
+  const ln = document.getElementById('af_trl_'+k), rn = document.getElementById('af_trr_'+k), lab = document.getElementById('af_trv_'+k);
+  if(ln && skip !== 'l') ln.value = v < 0 ? -v : 0;
+  if(rn && skip !== 'r') rn.value = v > 0 ? v : 0;
+  if(lab) lab.textContent = trWord(v, t[1], t[2]);
+}
+function applyTrNum(k, side){
+  const box = document.getElementById('af_tr' + side + '_' + k), el = document.getElementById('af_tr_'+k); if(!box || !el) return;
+  const n = Math.max(0, Math.min(100, Math.round(Number(box.value) || 0)));
+  el.value = side === 'l' ? -n : n;
+  applyTrShow(k, box.value === '' ? side : null);
+  if(Number(box.value) > 100) box.value = 100;
 }
 /* Height and weight are picked from lists so they always read the same way:
    5'11" and 230 lbs. Anything typed before (an old application or draft,
@@ -17963,13 +18007,15 @@ function applyFormHTML(){
 
   // 4. personality pairs (match the game's sliders)
   const s4 = `
-    <div class="af-help" style="margin:0 0 14px">These match the personality sliders in WWE 2K. Each one is a pair, so slide toward the side that fits your character, or leave it in the middle.</div>
+    <div class="af-help" style="margin:0 0 14px">These match the personality sliders in WWE 2K. Each one is a pair: slide toward the side that fits your character, or type the number from the game (up to 100 on either side). 0 is the middle.</div>
     <div class="af-traits">${APPLY_TRAITS.map(([k,l,r])=>`
     <div class="af-trait">
-      <div class="af-trait-ends"><span>${l}</span><span>${r}</span></div>
-      <input type="range" id="af_tr_${k}" min="-3" max="3" step="1" value="0"
-        oninput="document.getElementById('af_trv_${k}').textContent=applyTraitWord(this.value,'${l}','${r}')">
-      <div class="af-trait-val" id="af_trv_${k}">Right in the middle</div>
+      <div class="tr-edit"><span class="tr-w tr-wl">${l}</span>
+        <input type="number" class="tr-num" id="af_trl_${k}" min="0" max="100" step="1" value="0" aria-label="${l}" oninput="applyTrNum('${k}','l')">
+        <input type="range" class="tr-range" id="af_tr_${k}" min="-100" max="100" step="1" value="0" style="background:${trRangeBg(0)}" aria-label="${l} or ${r}" oninput="applyTrShow('${k}')">
+        <input type="number" class="tr-num" id="af_trr_${k}" min="0" max="100" step="1" value="0" aria-label="${r}" oninput="applyTrNum('${k}','r')">
+        <span class="tr-w">${r}</span></div>
+      <div class="af-trait-val" id="af_trv_${k}">Middle (0)</div>
     </div>`).join('')}</div>
     <div class="af-field" style="margin-top:6px"><label>Anything else about their personality?</label>
       <div class="af-help">Catchphrases, mannerisms, how they talk and act.</div>
@@ -18130,10 +18176,7 @@ function applyFillFromDraft(d){
       else el.value = d.fields[id];
     });
     // the personality sliders also show a word under them
-    APPLY_TRAITS.forEach(([k,l,r])=>{
-      const el = document.getElementById('af_tr_'+k), lab = document.getElementById('af_trv_'+k);
-      if(el && lab) lab.textContent = applyTraitWord(el.value, l, r);
-    });
+    APPLY_TRAITS.forEach(([k])=> applyTrShow(k));
     if(Array.isArray(d.open)){
       document.querySelectorAll('#applyForm [data-sec]').forEach((sec,i)=>{
         if(typeof d.open[i]==='boolean') sec.classList.toggle('open', d.open[i]);
@@ -18171,7 +18214,7 @@ function applyRowToDraft(a){
     af_facehair:a.facial_hair, af_eyes:a.eye_color, af_attire_ent:a.attire_entrance,
     af_attire_ring:a.attire_ring, af_walkout:a.entrance_walkout
   };
-  if(traits && typeof traits === 'object') APPLY_TRAITS.forEach(([k])=>{ if(traits[k]!=null) fields['af_tr_'+k] = String(traits[k]); });
+  if(traits && typeof traits === 'object') APPLY_TRAITS.forEach(([k])=>{ if(traits[k]!=null) fields['af_tr_'+k] = String(trScale(traits, k)); });
   Object.keys(fields).forEach(k=>{ if(fields[k]==null) fields[k] = ''; });
   return { v:1, caw: (a.has_existing_caw===true||a.has_existing_caw===false) ? a.has_existing_caw : null,
            plat, align:a.alignment||'', home, fields };
@@ -18344,7 +18387,8 @@ async function submitApplication(){
   // creation, so an importable PC CAW never touches the new columns.
   if(!importablePC){
     const traits = {};
-    APPLY_TRAITS.forEach(([k])=>{ const el = document.getElementById('af_tr_'+k); traits[k] = el ? Number(el.value)||0 : 0; });
+    APPLY_TRAITS.forEach(([k])=>{ const el = document.getElementById('af_tr_'+k); traits[k] = el ? Math.max(-100, Math.min(100, Math.round(Number(el.value)||0))) : 0; });
+    traits._s = 100;  // 100 each way, like the game (older applications used -3 to 3)
     Object.assign(payload, {
       char_age: afv('af_age'),
       hometown_kind: APPLY_HOMETOWN==='real' ? 'Real place' : (APPLY_HOMETOWN==='unknown' ? 'Parts Unknown' : 'Fictional (game list)'),
@@ -22465,9 +22509,8 @@ const PM_DETAILS = [
   ['finisher','Finishers','moves','Separate with commas'], ['sigs','Signatures','moves','Separate with commas'],
   ['abilities','Superstar abilities','abilities','Separate with commas'], ['paybacks','Paybacks','abilities','Separate with commas']
 ];
-/* Personality sliders, the same six pairs as the application. Each one runs
-   from -3 (the left word) to 3 (the right word). A slider nobody touched is
-   "Not set" and isn't saved, so only what was picked shows on the profile. */
+/* Personality sliders, the same six pairs as the application.
+   Copied from the promotion editor so every editor works the same. */
 const PM_TRAITS = [
   ['egotistical_prideful',    'Egotistical',  'Prideful'],
   ['disrespectful_respectful','Disrespectful','Respectful'],
@@ -22476,55 +22519,87 @@ const PM_TRAITS = [
   ['cowardly_bold',           'Cowardly',     'Bold'],
   ['aggressive_disciplined',  'Aggressive',   'Disciplined']
 ];
-function pmTraitWord(v, left, right){
-  v = Math.max(-3, Math.min(3, Math.round(Number(v) || 0)));
-  if(v === 0) return 'Right in the middle';
-  const w = v < 0 ? left : right, a = Math.abs(v);
-  return a === 1 ? 'A little ' + w.toLowerCase() : (a === 2 ? w : 'Very ' + w.toLowerCase());
+/* Personality sliders work like WWE 2K (Nov 2026): one number per pair, 0 is the middle,
+   -1 to -100 goes toward the left word (Egotistical 51) and 1 to 100 toward the right word (Prideful 51).
+   Saved with _s:100 so we know the scale. Older saves used -3 to 3 and are shown scaled up (3 = 100). */
+function trScale(traits, k){
+  if(!traits || typeof traits !== 'object') return 0;
+  const raw = Number(traits[k]); if(!isFinite(raw)) return 0;
+  const v = Number(traits._s) === 100 ? raw : raw * 100 / 3;
+  return Math.max(-100, Math.min(100, Math.round(v)));
+}
+function trWord(v, l, r){ v = Math.round(Number(v) || 0); return v === 0 ? 'Middle (0)' : v < 0 ? l + ' ' + (-v) : r + ' ' + v; }
+function pmTraitWord(v, left, right){ return trWord(Math.max(-100, Math.min(100, Number(v) || 0)), left, right); }
+// the slider's own background: a line in the middle, red filling left or blue filling right
+function trRangeBg(v){
+  v = Number(v) || 0;
+  const a = 50 + Math.min(0, v) / 2, b = 50 + Math.max(0, v) / 2, c = v < 0 ? '#d6243e' : '#1ea7e6', off = 'rgba(255,255,255,.07)';
+  return `linear-gradient(to right, transparent calc(50% - 1px), rgba(255,255,255,.75) calc(50% - 1px), rgba(255,255,255,.75) calc(50% + 1px), transparent calc(50% + 1px)),`
+    + `linear-gradient(to right, ${off} ${a}%, ${c} ${a}%, ${c} ${b}%, ${off} ${b}%)`;
+}
+// one game style row for showing (not editing): Egotistical 51 [====|    ] 0 Prideful
+function trBarHTML(v, l, r){
+  const lv = v < 0 ? -v : 0, rv = v > 0 ? v : 0;
+  return `<div class="tr-row" title="${esc(trWord(v, l, r))}"><span class="tr-w tr-wl${lv ? ' on' : ''}">${esc(l)}</span><b class="tr-n${lv ? ' on' : ''}">${lv}</b>
+    <span class="tr-track" aria-hidden="true"><i class="tr-mid"></i>${v ? `<i class="tr-fill ${v < 0 ? 'l' : 'r'}" style="width:${Math.abs(v) / 2}%"></i>` : ''}</span>
+    <b class="tr-n${rv ? ' on' : ''}">${rv}</b><span class="tr-w${rv ? ' on' : ''}">${esc(r)}</span></div>`;
 }
 // the editor: prefix 'mpt' on the site and in Promotion Rosters, 'wgt' for WCA wrestlers
 function pmTraitsHTML(prefix, traits){
   traits = (traits && typeof traits === 'object') ? traits : {};
-  return `<div class="pm-small pm-dim">Slide toward the side that fits, like the sliders in WWE 2K. Leave one alone to skip it.</div>
-    <div class="pm-traits">${PM_TRAITS.map(([k, l, r], i) => { const has = traits[k] !== undefined && traits[k] !== null && traits[k] !== '';
-      const v = has ? Math.max(-3, Math.min(3, Math.round(Number(traits[k]) || 0))) : 0;
+  return `<div class="pm-small pm-dim">Slide toward the side that fits, or type the numbers from WWE 2K. 0 on both sides is the middle. Leave one alone to skip it.</div>
+    <div class="pm-traits tr-edits">${PM_TRAITS.map(([k, l, r], i) => { const has = traits[k] !== undefined && traits[k] !== null && traits[k] !== '';
+      const v = has ? trScale(traits, k) : 0;
       return `<div class="pm-trait${has ? '' : ' unset'}" id="${prefix}_row_${i}">
-        <div class="pm-trait-ends"><span>${esc(l)}</span><span>${esc(r)}</span></div>
-        <input type="range" min="-3" max="3" step="1" value="${v}" id="${prefix}_${i}" aria-label="${escAttr(l + ' or ' + r)}" oninput="pmTrait('${prefix}',${i})">
-        <div class="pm-trait-foot"><span class="pm-trait-val" id="${prefix}_v_${i}">${has ? esc(pmTraitWord(v, l, r)) : 'Not set'}</span>
+        <div class="tr-edit"><span class="tr-w tr-wl">${esc(l)}</span>
+          <input type="number" class="tr-num" id="${prefix}_l_${i}" min="0" max="100" step="1" value="${v < 0 ? -v : 0}" aria-label="${escAttr(l)}" oninput="pmTraitNum('${prefix}',${i},'l')">
+          <input type="range" class="tr-range" min="-100" max="100" step="1" value="${v}" id="${prefix}_${i}" style="background:${trRangeBg(v)}" aria-label="${escAttr(l + ' or ' + r)}" oninput="pmTrait('${prefix}',${i})">
+          <input type="number" class="tr-num" id="${prefix}_r_${i}" min="0" max="100" step="1" value="${v > 0 ? v : 0}" aria-label="${escAttr(r)}" oninput="pmTraitNum('${prefix}',${i},'r')">
+          <span class="tr-w">${esc(r)}</span></div>
+        <div class="pm-trait-foot"><span class="pm-trait-val" id="${prefix}_v_${i}">${has ? esc(trWord(v, l, r)) : 'Not set'}</span>
           <button type="button" class="pm-trait-clear" onclick="pmTraitClear('${prefix}',${i})">Clear</button></div>
       </div>`; }).join('')}</div>`;
 }
+function pmTraitShow(prefix, i, v, skip){
+  const el = pmEl(prefix + '_' + i), out = pmEl(prefix + '_v_' + i), t = PM_TRAITS[i];
+  const ln = pmEl(prefix + '_l_' + i), rn = pmEl(prefix + '_r_' + i);
+  if(el){ el.value = v; el.style.background = trRangeBg(v); }
+  if(ln && skip !== 'l') ln.value = v < 0 ? -v : 0;
+  if(rn && skip !== 'r') rn.value = v > 0 ? v : 0;
+  if(out && t) out.textContent = trWord(v, t[1], t[2]);
+}
 function pmTrait(prefix, i){
-  const row = pmEl(prefix + '_row_' + i), el = pmEl(prefix + '_' + i), out = pmEl(prefix + '_v_' + i);
-  const t = PM_TRAITS[i]; if(!row || !el || !t) return;
+  const row = pmEl(prefix + '_row_' + i), el = pmEl(prefix + '_' + i); if(!row || !el) return;
   row.classList.remove('unset');
-  if(out) out.textContent = pmTraitWord(el.value, t[1], t[2]);
+  pmTraitShow(prefix, i, Math.max(-100, Math.min(100, Math.round(Number(el.value) || 0))));
+}
+// typing a number on one side: the other side goes to 0
+function pmTraitNum(prefix, i, side){
+  const row = pmEl(prefix + '_row_' + i), box = pmEl(prefix + '_' + side + '_' + i); if(!row || !box) return;
+  const n = Math.max(0, Math.min(100, Math.round(Number(box.value) || 0)));
+  row.classList.remove('unset');
+  pmTraitShow(prefix, i, side === 'l' ? -n : n, box.value === '' ? side : null);
+  if(Number(box.value) > 100) box.value = 100;
 }
 function pmTraitClear(prefix, i){
-  const row = pmEl(prefix + '_row_' + i), el = pmEl(prefix + '_' + i), out = pmEl(prefix + '_v_' + i);
-  if(el) el.value = 0;
+  const row = pmEl(prefix + '_row_' + i), out = pmEl(prefix + '_v_' + i);
+  pmTraitShow(prefix, i, 0);
   if(row) row.classList.add('unset');
   if(out) out.textContent = 'Not set';
 }
 function pmReadTraits(prefix){
   const out = {};
   PM_TRAITS.forEach(([k], i) => { const row = pmEl(prefix + '_row_' + i), el = pmEl(prefix + '_' + i);
-    if(row && el && !row.classList.contains('unset')) out[k] = Math.max(-3, Math.min(3, Math.round(Number(el.value) || 0))); });
+    if(row && el && !row.classList.contains('unset')) out[k] = Math.max(-100, Math.min(100, Math.round(Number(el.value) || 0))); });
+  if(Object.keys(out).length) out._s = 100;
   return out;
 }
-// the public view: a marker on a seven step track between the two words
+// the public view: game style bars, filling out from the middle
 function pmTraitBars(traits, col){
   traits = (traits && typeof traits === 'object') ? traits : {};
   const list = PM_TRAITS.filter(([k]) => traits[k] !== undefined && traits[k] !== null && traits[k] !== '');
   if(!list.length) return '';
-  return `<div class="pm-lbl">Personality</div><div class="pm-tbars" style="--pc:${col}">${list.map(([k, l, r]) => {
-    const v = Math.max(-3, Math.min(3, Math.round(Number(traits[k]) || 0)));
-    return `<div class="pm-tbar" title="${escAttr(pmTraitWord(v, l, r))}">
-      <span class="pm-tbar-l${v < 0 ? ' on' : ''}">${esc(l)}</span>
-      <i class="pm-tbar-track" aria-hidden="true">${[-3,-2,-1,0,1,2,3].map(n => `<em class="${n === v ? 'at' : ''}${n === 0 ? ' mid' : ''}"></em>`).join('')}</i>
-      <span class="pm-tbar-r${v > 0 ? ' on' : ''}">${esc(r)}</span>
-      <small>${esc(pmTraitWord(v, l, r))}</small></div>`; }).join('')}</div>`;
+  return `<div class="pm-lbl">Personality</div><div class="pm-tbars tr-list" style="--pc:${col}">${list.map(([k, l, r]) => trBarHTML(trScale(traits, k), l, r)).join('')}</div>`;
 }
 
 const PM_HEX = /^#[0-9a-f]{6}$/i;
@@ -27334,6 +27409,7 @@ if(!isConfigured){
     color:var(--gold); width:40px; height:40px; border-radius:8px; cursor:pointer; display:flex;
     align-items:center; justify-content:center; font-size:21px; line-height:1; transition:border-color .15s, transform .15s;}
   .notif-btn:hover{border-color:var(--gold); transform:translateY(-1px);}
+  .notif-btn.hdr-chat.on{border-color:var(--gold); background:rgba(var(--gold-rgb),.14);}
   .notif-btn[hidden]{display:none !important;}
   .notif-dot{position:absolute; top:6px; right:7px; width:9px; height:9px; border-radius:50%;
     background:#ff5a6e; box-shadow:0 0 0 2px #0d0d0f;}
@@ -31591,6 +31667,7 @@ function openMember(m, opts){
     fieldRow('Weight', w.weight),
     fieldRow('From', w.from_loc),
     (typeof window.muThemeRow === 'function' ? window.muThemeRow(w, theme) : (theme ? '<div class="pf-row"><span class="pf-lbl">Theme</span><span class="pf-val">'+theme+'</span></div>' : '')),
+    fieldRow('In-game song', w.game && w.game.ingame_song),  // filled from the admin CAW Vault
     fieldRow('Signatures', w.signatures),
     fieldRow('Finishers', w.finishers),
     (typeof wcaGameRows==='function' ? wcaGameRows(w) : ''),
@@ -38612,7 +38689,7 @@ function ceFlat(c){
 function ceFieldList(c){ return ceFlat(c).map(([k]) => ceFieldLabel(k)).join(', ') || 'No fields'; }
 function ceShow(k, v){
   if(v == null || v === '' || (typeof v === 'object' && !Object.keys(v).length)) return '<span class="pm-dim">Empty</span>';
-  if(k === 'd.traits') return esc(PM_TRAITS.filter(([t]) => v[t] != null).map(([t, l, r]) => pmTraitWord(v[t], l, r)).join(', '));
+  if(k === 'd.traits') return esc(PM_TRAITS.filter(([t]) => v[t] != null).map(([t, l, r]) => pmTraitWord(trScale(v, t), l, r)).join(', '));
   if(k === 'd.attrs') return esc(Object.keys(v).map(a => a + ' ' + v[a]).join(', '));
   return esc(String(v)).replace(/\n/g, '<br>');
 }
@@ -38954,7 +39031,7 @@ function apfAnswerHTML(a){
   return (a.questions || []).map(s => {
     const rows = (s.qs || []).map(q => { const v = (a.answers || {})[q.id];
       if(v == null || v === '' || (typeof v === 'object' && !Object.keys(v).length)) return '';
-      const shown = q.type === 'traits' ? esc(PM_TRAITS.filter(([t]) => v[t] != null).map(([t, l, r]) => pmTraitWord(v[t], l, r)).join(', '))
+      const shown = q.type === 'traits' ? esc(PM_TRAITS.filter(([t]) => v[t] != null).map(([t, l, r]) => pmTraitWord(trScale(v, t), l, r)).join(', '))
         : q.type === 'link' && /^https?:\/\//i.test(String(v)) ? `<a href="${escAttr(v)}" target="_blank" rel="noopener noreferrer nofollow">${esc(v)}</a>` : esc(String(v)).replace(/\n/g, '<br>');
       return `<div class="apf-ans"><small>${esc(q.label)}</small><div>${shown}</div></div>`; }).join('');
     return rows ? `<div class="apf-ans-sec"><div class="apf-ans-h">${esc(s.title)}</div>${rows}</div>` : '';
@@ -40712,6 +40789,7 @@ function mpTabsMove(i, d){ const a = PM.tabOrder, j = i + d; if(j < 0 || j >= a.
   html[data-design="fight"] #fh-menu{order:0;}
   html[data-design="fight"] header .head-actions{order:3; margin-left:auto; display:flex !important; align-items:center; gap:10px; min-width:0;}
   html[data-design="fight"] header .notif-btn{order:4; margin:0;}
+  html[data-design="fight"] header .notif-btn.hdr-chat{order:4; margin:0;}
   #fh-menu{display:flex; align-items:center; gap:10px; padding:9px 18px 9px 14px; border:1px solid rgba(var(--gold-rgb),.45); background:rgba(0,0,0,.55); color:var(--txt);
     font-family:var(--fh-fight); font-style:italic; font-weight:800; font-size:17px; letter-spacing:2px; text-transform:uppercase; cursor:pointer;
     clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);}
@@ -45729,6 +45807,8 @@ function wcaBadgesHTML(name){
     html[data-mnav] body header .head-right,
     html[data-mnav] body header .head-actions{display:none !important;}
     html[data-mnav] body header .notif-btn{margin:0 0 0 auto !important; order:9;}
+    html[data-mnav] body header .notif-btn.hdr-chat{margin:0 0 0 auto !important; order:8;}
+    html[data-mnav] body header .notif-btn.hdr-chat:not([hidden]) ~ .notif-btn{margin-left:6px !important;}
     #mnav-burger{display:flex; align-items:center; justify-content:center; width:46px; height:44px; flex:0 0 auto; padding:0; cursor:pointer;
       background:rgba(0,0,0,.55); color:var(--txt); border:1px solid rgba(var(--gold-rgb),.45); border-radius:8px; -webkit-tap-highlight-color:transparent;}
     html[data-design="fight"] #mnav-burger{border-radius:0; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); width:52px;}
@@ -46023,6 +46103,7 @@ function wcaBadgesHTML(name){
         const pg = a.dataset.page || (/\/dash$/.test(a.getAttribute('href') || '') ? 'dash' : /my-promotion/.test(a.getAttribute('href') || '') ? 'mypromo' : /\/account$/.test(a.getAttribute('href') || '') ? 'account' : '');
         box.appendChild(row(txt(a), iconOf(a), tap(a), { on: pg && pg === cur }));
       });
+      const mb = $('hdrChatBtn'); if(mb && !mb.hidden) box.appendChild(row('Messages', 'ti-message-circle-2', tap(mb)));
       const nb = $('notifBtn'); if(nb && !nb.hidden) box.appendChild(row('Notifications', 'ti-bell', tap(nb)));
     } else {
       const h = document.createElement('div'); h.className = 'mnav-signin';
@@ -46454,16 +46535,15 @@ function wcaBadgesHTML(name){
 })();
 </script>
 <!-- ===== CHAT BUBBLE + MESSAGES + MEMBER ACTIVITY (Nov 2026) =====
-     The glowing chat bubble in the bottom right of every page.
+     The chat icon in the header, next to the bell (Nov 2026: it replaced the
+     glowing chat bubble, which was too easy to close and lose).
        All Chat:       the same chat as Watch Live (chat_messages), shown on
                        any page. It only connects while that tab is open.
        Message Admin:  each member's private conversation with the admin
                        (dm_threads / dm_messages). Signed in as the admin,
                        this tab is the Inbox instead.
-       Computers: the bubble opens a small window. Phones: it opens /messages.
-       Minimize closes the window, X removes the bubble. A new message from
-       the admin always brings it back. It can also be turned back on from
-       the Notification Settings page.
+       Computers: the icon opens a small window under the header. Phones: it
+       opens /messages. Close just closes the window; the icon always stays.
      Activity: wcaTrack() tells the database which feature someone used, at
        most once every few minutes per feature (admin.html > Members).
      Needs: SUPABASE_SETUP_messages_members.sql. Without it, All Chat still
@@ -46486,16 +46566,15 @@ function wcaBadgesHTML(name){
   .wcab-n[hidden]{display:none;}
   /* Watch Live pins its chat on the right, so on a computer the bubble moves to the
      left there, above the music widget */
-  html[data-wcab-page="live"] .wcab-btn{right:auto; left:18px; bottom:236px;}
-  html[data-wcab-page="live"] .wcab-panel:not(.full){right:auto; left:18px; bottom:306px; height:min(520px, calc(100dvh - 340px));}
-  html[data-wcab-page="messages"] .wcab-btn{display:none !important;}
+  /* Nov 2026: no floating bubble any more, the header chat icon opens the window */
+  .wcab-btn{display:none !important;}
 
-  .wcab-panel{position:fixed; right:18px; bottom:90px; z-index:8991; width:min(390px, calc(100vw - 36px));
-    height:min(560px, calc(100dvh - 130px)); display:flex; flex-direction:column; overflow:hidden;
+  .wcab-panel{position:fixed; right:16px; top:72px; bottom:auto; z-index:9002; width:min(390px, calc(100vw - 32px));
+    height:min(560px, calc(100dvh - 96px)); display:flex; flex-direction:column; overflow:hidden;
     background:rgba(9,11,19,.98); border:1px solid rgba(var(--gold-rgb),.5); border-radius:14px;
     box-shadow:0 22px 60px rgba(0,0,0,.65); animation:wcab-in .2s ease-out both;}
   .wcab-panel[hidden]{display:none !important;}
-  @keyframes wcab-in{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+  @keyframes wcab-in{from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:none;}}
   .wcab-panel.full{position:relative; right:auto; bottom:auto; left:auto; width:100%; max-width:760px; margin:0 auto;
     height:calc(100dvh - 220px); min-height:440px; animation:none; z-index:1;}
   .wcab-head{display:flex; align-items:center; gap:6px; padding:6px 10px 0 12px; border-bottom:1px solid var(--line); flex:0 0 auto;}
@@ -46600,8 +46679,7 @@ function wcaBadgesHTML(name){
 <div class="wcab-panel" id="wcab-panel" role="dialog" aria-label="Chat and messages" hidden>
   <div class="wcab-top only-float">
     <b><i class="ti ti-message-circle-2" aria-hidden="true"></i> WCA Chat</b>
-    <button class="wcab-tb" type="button" onclick="wcabClose()" title="Minimize back to the bubble"><i class="ti ti-minus" aria-hidden="true"></i> Minimize</button>
-    <button class="wcab-tb" type="button" onclick="wcabRemove()" aria-label="Remove the chat bubble" title="Remove the bubble (bring it back from your Dashboard settings)"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <button class="wcab-tb" type="button" onclick="wcabClose()" title="Close (the chat icon at the top opens it again)"><i class="ti ti-x" aria-hidden="true"></i> Close</button>
   </div>
   <div class="wcab-head">
     <div class="wcab-tabs" role="tablist">
@@ -46631,7 +46709,8 @@ const WCAB = {
   allCh:null, dmCh:null,
   host:null              // where the window lives when it's on the /messages page
 };
-try{ WCAB.off = localStorage.getItem('wca-chat-off') === '1'; }catch(e){}
+// Nov 2026: the chat lives in the header now and can't be removed, so WCAB.off stays false
+try{ localStorage.removeItem('wca-chat-off'); }catch(e){}
 const WCAB_LOGO = 'brand/wca-logo-sm.png';
 
 function wcabPhone(){ return window.matchMedia && window.matchMedia('(max-width:760px)').matches; }
@@ -46647,8 +46726,16 @@ function wcabVisible(){ return wcabOnPage() || WCAB.open; }
 /* ---------- the bubble ---------- */
 function wcabPaint(){
   const btn = wcabEl('wcab-btn'), n = wcabEl('wcab-n'), tn = wcabEl('wcab-tn'), lab = wcabEl('wcab-dmlabel');
+  const hb = wcabEl('hdrChatBtn'), hn = wcabEl('hdrChatCount');
   if(!btn) return;
-  btn.hidden = WCAB.off || typeof sb === 'undefined' || !sb;
+  btn.hidden = true;   // the old floating bubble stays hidden; the header icon replaced it
+  if(hb){
+    hb.hidden = typeof sb === 'undefined' || !sb;
+    hb.classList.toggle('on', WCAB.open);
+    const hc = WCAB.unread > 99 ? '99+' : String(WCAB.unread);
+    if(hn){ hn.hidden = !WCAB.unread; hn.textContent = hc; }
+    hb.setAttribute('aria-label', WCAB.unread ? 'Chat and messages, ' + hc + ' new' : 'Chat and messages');
+  }
   btn.classList.toggle('open', WCAB.open);
   const c = WCAB.unread > 99 ? '99+' : String(WCAB.unread);
   if(n){ n.hidden = !WCAB.unread; n.textContent = c; }
@@ -46669,6 +46756,7 @@ function wcabOpen(tab){
   if(wcabPhone()){ if(typeof goPage === 'function') goPage('messages'); return; }
   const p = wcabEl('wcab-panel'); if(!p) return;
   if(wcabOnPage()) return wcabRender();
+  try{ if(typeof npOpenNow === 'function' && npOpenNow()) wcaNotifClose(); }catch(e){}
   WCAB.open = true; p.hidden = false;
   wcabPaint(); wcabRender();
 }
@@ -46679,19 +46767,9 @@ function wcabClose(){
   wcabAllStop();
   wcabPaint();
 }
-function wcabRemove(){
-  WCAB.off = true;
-  try{ localStorage.setItem('wca-chat-off', '1'); }catch(e){}
-  wcabClose();
-  if(typeof wcaToast === 'function') wcaToast('Chat bubble removed', 'Turn it back on any time in your Dashboard, under Settings.');
-  wcabSyncSettings();
-}
-function wcabSetOff(off){
-  WCAB.off = !!off;
-  try{ localStorage.setItem('wca-chat-off', WCAB.off ? '1' : '0'); }catch(e){}
-  if(WCAB.off) wcabClose(); else wcabPaint();
-  wcabSyncSettings();
-}
+// Nov 2026: the chat can't be removed any more (it's an icon in the header), so these just close it
+function wcabRemove(){ wcabClose(); }
+function wcabSetOff(off){ WCAB.off = false; wcabPaint(); }
 function wcabTab(t){
   WCAB.tab = t === 'dm' ? 'dm' : 'all';
   if(WCAB.tab !== 'all') wcabAllStop();
@@ -46985,7 +47063,7 @@ function wcabDmArrived(m){
   WCAB.unread = Math.max(1, WCAB.unread + 1);
   wcabPaint();
   if(wcabPhone()){
-    if(typeof wcaToast === 'function') wcaToast('New message from the admin', 'Tap the chat bubble to read it.');
+    if(typeof wcaToast === 'function') wcaToast('New message from the admin', 'Tap the chat icon at the top to read it.');
   } else {
     WCAB.tab = 'dm';
     wcabOpen('dm');
@@ -47004,9 +47082,9 @@ function wcabPageEnter(){
   if(WCAB.unread) WCAB.tab = 'dm';
   wcabRender();
   const ft = wcabEl('wcab-pagefoot');
-  if(ft) ft.innerHTML = WCAB.off ? '' : '<button class="wcab-pill" type="button" onclick="wcabRemove();wcabPageFoot()"><i class="ti ti-eye-off"></i> Hide the chat bubble</button>';
+  if(ft) ft.innerHTML = '';
 }
-function wcabPageFoot(){ const ft = wcabEl('wcab-pagefoot'); if(ft) ft.innerHTML = WCAB.off ? '<p class="np-p" style="text-align:center">The chat bubble is hidden. Turn it back on in your <a href="/dash">Dashboard</a>, under Settings.</p>' : ''; }
+function wcabPageFoot(){ const ft = wcabEl('wcab-pagefoot'); if(ft) ft.innerHTML = ''; }
 function wcabPageLeave(){
   const p = wcabEl('wcab-panel');
   if(!p || !WCAB.host || p.parentNode !== WCAB.host) return;
@@ -47098,6 +47176,7 @@ function wcaLockedNote(){
 function wcabSyncSettings(){
   ['nset-chat', 'dh-chat-set'].forEach(id=>{
     const box = wcabEl(id); if(!box) return;
+    box.innerHTML = ''; box.hidden = true; return;   // Nov 2026: the chat is in the header now, nothing to switch
     box.innerHTML = `<div class="np-eyebrow">Chat bubble</div>
       <label class="np-sw"><i class="ti ti-message-circle-2"></i><span>Show the chat bubble on every page (All Chat and Message Admin)</span>
         <input type="checkbox" ${WCAB.off ? '' : 'checked'} onchange="wcabSetOff(!this.checked)"></label>
