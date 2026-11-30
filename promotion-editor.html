@@ -23293,12 +23293,28 @@ async function mpEventsTab(box){
 async function mpeLoadCard(){
   MPE.matches = []; MPE.board = {};
   if(!MPE.cur || MPE.cur === 'new') return;
-  const [mr, br] = await Promise.all([
+  MPE.hidden = {};
+  /* Real money per side: only the promotion's main owner and the WCA admin.
+     Co-owners see the same public numbers fans do: public picks only until a
+     match has a result, hidden money counted in the pot with no side. */
+  const real = !!(MPE.info && MPE.info.is_owner) || (typeof IS_ADMIN !== 'undefined' && IS_ADMIN === true);
+  const [mr, br, lr] = await Promise.all([
     sb.from('promotion_matches').select('*').eq('event_id', MPE.cur).order('slot'),
-    sb.rpc('promo_real_board', { p_event:MPE.cur }).then(r => (r && r.error) ? sb.rpc('promo_board', { p_event:MPE.cur }) : r)
+    real ? sb.rpc('promo_real_board', { p_event:MPE.cur }).then(r => (r && r.error) ? sb.rpc('promo_board', { p_event:MPE.cur }) : r)
+         : sb.rpc('promo_board', { p_event:MPE.cur }),
+    real ? Promise.resolve(null) : sb.rpc('promo_bet_list', { p_event:MPE.cur }).then(r => r, () => null)
   ]);
   MPE.matches = ((mr && mr.data) || []).sort((a, b) => (a.slot || 0) - (b.slot || 0) || a.id - b.id);
   ((br && br.data) || []).forEach(r => { (MPE.board[r.match_id] = MPE.board[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; });
+  if(!real){
+    const settled = {}; MPE.matches.forEach(m => { settled[m.id] = m.bet_status === 'settled' || m.bet_status === 'refunded'; });
+    ((lr && !lr.error && lr.data) || []).forEach(r => {
+      if(settled[r.match_id]) return;   // has a result: the real numbers above
+      const amt = Number(r.amount) || 0, k = (r.side_idx === null || r.side_idx === undefined) ? -1 : Number(r.side_idx);
+      if(k >= 0 && !r.hide_pick){ const x = ((MPE.board[r.match_id] = MPE.board[r.match_id] || {})[k] = (MPE.board[r.match_id] || {})[k] || { total:0, n:0 }); x.total += amt; x.n++; }
+      else { const h = (MPE.hidden[r.match_id] = MPE.hidden[r.match_id] || { amt:0, n:0 }); h.amt += amt; h.n++; }
+    });
+  }
 }
 function mpeDraw(){
   const box = MPE.box; if(!box || !box.isConnected) return;
@@ -23444,7 +23460,8 @@ function mpeCardHTML(ev){
 }
 function mpeMatchRow(m, i){
   const I = MPE.info || {}, sides = peSides(m), b = MPE.board[m.id] || {}, n = MPE.matches.length;
-  const pot = Object.values(b).reduce((a, x) => a + x.total, 0);
+  const hid = (MPE.hidden || {})[m.id] || { amt:0, n:0 };   // co-owners only: hidden money, side unknown
+  const pot = Object.values(b).reduce((a, x) => a + x.total, 0) + hid.amt;
   const st = m.bet_status;
   const sideHTML = sides.map((s, k) => `${k ? '<span class="pe-vs">VS</span>' : ''}<div class="pe-side${st === 'settled' && m.winner_idx === k ? ' win' : ''}"><div class="pe-sn">${esc(peSideName(s))}</div>
       ${String(s.name || '').trim() && (s.members || []).length ? `<div class="pe-sm">${esc((s.members || []).map(x => x.name).join(' & '))}</div>` : ''}
@@ -23462,7 +23479,7 @@ function mpeMatchRow(m, i){
   return `<div class="mpe-m" id="mpe-m-${Number(m.id)}">
     <div class="mpe-mtop"><span class="pe-mno">${n > 1 && i === n - 1 ? 'Main event' : i === 0 && n > 1 ? 'Opener' : 'Match ' + (i + 1)}</span>
       ${m.match_type ? `<span class="pe-tag">${esc(m.match_type)}</span>` : ''}${peStipTag(m)}${motnBadge('p', m.id)}${m.title ? `<span class="pe-tag title">${esc(m.title)}</span>` : ''}
-      <span class="pe-bs ${st}">${esc(PE_BS[st] || '')}${pot && st !== 'settled' ? ', ' + esc(peMoney(I, pot)) + ' in the pot' : ''}</span>
+      <span class="pe-bs ${st}">${esc(PE_BS[st] || '')}${pot && st !== 'settled' ? ', ' + esc(peMoney(I, pot)) + ' in the pot' : ''}${hid.n && st !== 'settled' ? ', ' + esc(peMoney(I, hid.amt)) + ' of it in hidden picks, side unknown' : ''}</span>
       <div class="pe-sides">${sideHTML}</div></div>
     <div class="mpe-bet">${acts}</div>
     <div class="pm-acts" style="margin-top:8px"><button type="button" class="spc-mini" onclick="mpeEditMatch(${Number(m.id)})"><i class="ti ti-pencil"></i> Edit</button>
