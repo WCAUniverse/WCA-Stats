@@ -5816,6 +5816,13 @@ button.sl-cover:hover{transform:translateY(-2px); border-color:var(--sc);}
 .bb-reveal{margin-left:6px; font-style:normal; vertical-align:middle;}
 
 .bb-pick.revealed{color:var(--gold); font-style:normal;}
+/* Hidden money line under a match: odds count public picks only until the result */
+.bet-hidnote{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:10px 0 4px; padding:10px 14px; border:1px dashed var(--line); border-radius:10px; font-size:15px; line-height:1.4; color:var(--txt-2); background:rgba(255,255,255,.02);}
+.bet-hidnote > i{font-size:18px; color:var(--muted);}
+.bet-hidnote > span{flex:1 1 240px;}
+.bet-hidnote b{color:var(--txt,#fff);}
+.bet-hidnote.real{border-style:solid; border-color:var(--gold); color:var(--txt-2);}
+.bet-hidnote.real > i, .bet-hidnote.real b{color:var(--gold);}
 
 .pe-bb summary{font-size:15px;}
 
@@ -22757,11 +22764,18 @@ async function peLoadPublic(S){
     const boards = await Promise.all(live.map(e => sb.rpc('promo_board', { p_event:e.id })));
     boards.forEach(b => ((b && b.data) || []).forEach(r => { (S.board[r.match_id] = S.board[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; }));
     // who is betting: the shows still taking bets plus the most recent finished ones
-    const listed = S.events.filter(e => e.status !== 'done').concat(S.events.filter(e => e.status === 'done').slice(0, 8));
+    const listed = live.concat(S.events.filter(e => e.status === 'done' && !live.includes(e)).slice(0, 8));
     try{
       const lists = await Promise.all(listed.map(e => sb.rpc('promo_bet_list', { p_event:e.id })));
       lists.forEach(l => ((l && !l.error && l.data) || []).forEach(r => { (S.bets[r.match_id] = S.bets[r.match_id] || []).push(r); }));
-    }catch(e){ /* list not set up yet: the pot totals still show */ }
+    }catch(e){ /* list not set up yet */ }
+    // owner/admin had "Reveal real odds" on: fetch those again so a reload keeps them
+    if(S.realOn && peCanRealOdds(S)){
+      S.realBoard = {};
+      const want = live.filter(e => (S.matches[e.id] || []).some(m => S.realOn[m.id]));
+      const rb = await Promise.all(want.map(e => sb.rpc('promo_real_board', { p_event:e.id })));
+      rb.forEach(b => ((b && !b.error && b.data) || []).forEach(r => { (S.realBoard[r.match_id] = S.realBoard[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; }));
+    }
     if(frSignedIn()){
       const br = await sb.from('promotion_bets').select('*').eq('promotion_id', pid).eq('user_id', CURRENT_USER.id);
       ((br && br.data) || []).forEach(b => { S.mine[b.match_id] = b; });
@@ -22997,8 +23011,9 @@ function peEventHTML(S, e){
   </article>`;
 }
 function peMatchHTML(S, e, m, i, n){
-  const I = S.info || {}, sides = peSides(m), odds = peOdds(m), board = S.board[m.id] || {}, mine = S.mine[m.id];
-  const tot = Object.values(board).reduce((a, b) => a + b.total, 0);
+  const I = S.info || {}, sides = peSides(m), odds = peOdds(m), shown = peShownBoard(S, m), board = shown.board, mine = S.mine[m.id];
+  // the pot in the header is the real total (a total never gives away a side)
+  const tot = Object.values(board).reduce((a, b) => a + b.total, 0) + (shown.real ? 0 : shown.hidAmt);
   const canBet = m.bet_status === 'open' && I.signed_in && I.betting_on !== false;
   const done = m.bet_status === 'settled';
   const label = n > 1 && i === n - 1 ? 'Main event' : i === 0 && n > 1 ? 'Opener' : 'Match ' + (i + 1);
@@ -23038,12 +23053,55 @@ function peMatchHTML(S, e, m, i, n){
       ${m.bet_status !== 'closed' ? `<span class="pe-bs ${m.bet_status}">${esc(PE_BS[m.bet_status] || '')}${tot && m.bet_status !== 'settled' ? ', ' + esc(peMoney(I, tot)) + ' in the pot' : ''}</span>` : ''}</div>
     ${peMatchTop(S, m)}
     <div class="pe-sides">${sideHTML || '<div class="pe-side"><div class="pe-sn">TBA</div></div>'}</div>
+    ${m.bet_status !== 'closed' ? peHiddenNote(S, e, m, shown) : ''}
     ${peExtrasHTML(m)}
     ${done && m.winner_idx == null ? '<div class="pe-note">No winner. Every bet was given back.</div>' : ''}
     ${done && m.finish ? `<div class="pe-note">Won by ${esc(m.finish)}</div>` : ''}
     ${m.notes ? `<div class="pe-note">${esc(m.notes)}</div>` : ''}
     ${mineHTML}${signIn}${form}${peBetListHTML(S, m, sides)}
   </li>`;
+}
+/* Hidden picks stay hidden (Nov 2026). Until a match has a winner, the money on
+   each side, the % and "pays X" only count PUBLIC picks (from the bet list).
+   Hidden money shows on its own line with no side. Once the match is settled,
+   the real totals from promo_board are used. The owner and the WCA admin can
+   press "Reveal real odds" to see the real numbers on their screen only.
+   returns { board:{ side:{total,n} }, hidAmt, hidN, real, adm } */
+function peShownBoard(S, m){
+  const out = { board:{}, hidAmt:0, hidN:0, real:false, adm:false };
+  if(m.bet_status === 'settled' || m.bet_status === 'refunded'){ out.board = m.bet_status === 'settled' ? (S.board[m.id] || {}) : {}; out.real = true; return out; }
+  if(S.realOn && S.realOn[m.id] && S.realBoard && S.realBoard[m.id]){ out.board = S.realBoard[m.id]; out.real = true; out.adm = true; return out; }
+  (S.bets[m.id] || []).forEach(r => {
+    const amt = Number(r.amount) || 0;
+    const k = (r.side_idx === null || r.side_idx === undefined) ? -1 : Number(r.side_idx);
+    // your own hidden pick shows to you, but it still counts as hidden in the odds
+    if(k >= 0 && !r.hide_pick){ const b = (out.board[k] = out.board[k] || { total:0, n:0 }); b.total += amt; b.n++; }
+    else { out.hidAmt += amt; out.hidN++; }
+  });
+  return out;
+}
+function peCanRealOdds(S){ const I = (S && S.info) || {}; return !!I.is_owner || (typeof IS_ADMIN !== 'undefined' && IS_ADMIN === true); }
+function peHiddenNote(S, e, m, shown){
+  const live = m.bet_status === 'open' || m.bet_status === 'locked';
+  if(shown.adm) return `<div class="bet-hidnote real"><i class="ti ti-eye" aria-hidden="true"></i> <span><b>Real odds, only you can see this.</b> Hidden picks are counted in.</span>
+    <button type="button" class="spc-mini" onclick="peRealOdds(${Number(m.id)},${Number(e.id)},false)">Back to public odds</button></div>`;
+  if(shown.real || !shown.hidN) return '';
+  const I = S.info || {};
+  return `<div class="bet-hidnote"><i class="ti ti-eye-off" aria-hidden="true"></i> <span><b>${esc(peMoney(I, shown.hidAmt))}</b> in ${shown.hidN} hidden ${shown.hidN === 1 ? 'pick' : 'picks'}, side unknown. The odds only count public picks until the match is over.</span>
+    ${live && peCanRealOdds(S) ? `<button type="button" class="spc-mini" onclick="peRealOdds(${Number(m.id)},${Number(e.id)},true)">Reveal real odds</button>` : ''}</div>`;
+}
+// owner or admin: switch one match between the public odds and the real odds
+async function peRealOdds(mid, eid, on){
+  const S = PE.pub; if(!S || !peCanRealOdds(S)) return;
+  S.realOn = S.realOn || {}; S.realBoard = S.realBoard || {};
+  if(on){
+    const { data, error } = await sb.rpc('promo_real_board', { p_event:eid });
+    if(error){ wcaToast('Could not show the real odds', peErr(error), true); return; }
+    (data || []).forEach(r => { (S.realBoard[r.match_id] = S.realBoard[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; });
+    if(!S.realBoard[mid]) S.realBoard[mid] = {};
+  }
+  S.realOn[mid] = !!on;
+  peDrawPublic();
 }
 function peBetListHTML(S, m, sides){
   const rows = S.bets[m.id] || []; if(!rows.length) return '';
@@ -23098,9 +23156,9 @@ function peBetEst(mid){
   const m = Object.values(S.matches).flat().find(x => x.id === mid); if(!m || !amt){ out.textContent = ''; return; }
   const I = S.info, mine = S.mine[mid];
   if(I.payout_mode === 'odds'){ const o = Number(peOdds(m)[k]) || 1; out.textContent = 'If they win, you get ' + peMoney(I, Math.floor(amt * o)) + '.'; return; }
-  const b = S.board[mid] || {};
+  const b = peShownBoard(S, m).board;   // public picks only, the same numbers fans see
   let tot = Object.values(b).reduce((a, x) => a + x.total, 0), side = (b[k] || {}).total || 0;
-  if(mine && mine.status === 'open'){ tot -= mine.amount; if(mine.side_idx === k) side -= mine.amount; }
+  // take my own bet out first (only if it is counted in these numbers)
   const pay = Math.floor(amt * (tot + amt) / Math.max(1, side + amt));
   out.textContent = 'If they win right now, you get about ' + peMoney(I, pay) + '. It moves as more fans bet.';
 }
@@ -23237,7 +23295,7 @@ async function mpeLoadCard(){
   if(!MPE.cur || MPE.cur === 'new') return;
   const [mr, br] = await Promise.all([
     sb.from('promotion_matches').select('*').eq('event_id', MPE.cur).order('slot'),
-    sb.rpc('promo_board', { p_event:MPE.cur })
+    sb.rpc('promo_real_board', { p_event:MPE.cur }).then(r => (r && r.error) ? sb.rpc('promo_board', { p_event:MPE.cur }) : r)
   ]);
   MPE.matches = ((mr && mr.data) || []).sort((a, b) => (a.slot || 0) - (b.slot || 0) || a.id - b.id);
   ((br && br.data) || []).forEach(r => { (MPE.board[r.match_id] = MPE.board[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; });
