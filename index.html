@@ -7699,6 +7699,13 @@ button.sl-cover:hover{transform:translateY(-2px); border-color:var(--sc);}
 /* Reveal on a hidden pick (WCA admin; a promotion's owner on its own shows) */
 .bb-reveal{margin-left:6px; font-style:normal; vertical-align:middle;}
 .bb-pick.revealed{color:var(--gold); font-style:normal;}
+/* Hidden money line under a match: odds count public picks only until the result */
+.bet-hidnote{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; margin:10px 0 4px; padding:10px 14px; border:1px dashed var(--line); border-radius:10px; font-size:15px; line-height:1.4; color:var(--txt-2); background:rgba(255,255,255,.02);}
+.bet-hidnote > i{font-size:18px; color:var(--muted);}
+.bet-hidnote > span{flex:1 1 240px;}
+.bet-hidnote b{color:var(--txt,#fff);}
+.bet-hidnote.real{border-style:solid; border-color:var(--gold); color:var(--txt-2);}
+.bet-hidnote.real > i, .bet-hidnote.real b{color:var(--gold);}
 .pe-bb summary{font-size:15px;}
 .mpb-selfbal{font-size:17px; margin:6px 0 10px;} .mpb-selfbal b{color:var(--gold);}
 .arch-bets{margin:-6px 0 18px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:var(--panel);}
@@ -14227,16 +14234,37 @@ function parseSides(m){
   if(b.length) out.push({team_name:'',members:b});
   return out.length?out:[{team_name:'',members:[]},{team_name:'',members:[]}];
 }
-function sideTotals(sides, bets){
-  // returns {totals:[per-side], pot, counts:[per-side]}
+/* Which matches the admin asked to see the real odds on: { eventId: { slot:true } }.
+   Only on this screen, and only for the admin. */
+const WCA_REAL_ODDS = {};
+function sideTotals(sides, bets, status){
+  /* returns {totals:[per-side], pot, counts:[per-side], hiddenAmt, hiddenN, real, admReal}
+     Nov 2026: while a match has no result, only PUBLIC picks count toward the
+     money on each side, the % and "pays X". Hidden picks go in hiddenAmt with no
+     side, so nobody can work out a hidden pick by subtracting. Once the match is
+     settled (or the admin reveals it), the real totals come in as bets.sideTot. */
   const totals = sides.map(()=>0);
   const counts = sides.map(()=>0);
+  let hiddenAmt = 0, hiddenN = 0, real = false;
   if(bets && bets.sideTot){
-    // the real money on each side, hidden picks included (WCA Hidden Bet Picks)
+    // the real money on each side, hidden picks included
+    real = true;
     bets.sideTot.forEach(t=>{ const i=Number(t.side_index); if(i>=0 && i<totals.length){ totals[i]+=Number(t.total)||0; counts[i]+=Number(t.bettors)||0; } });
-  } else bets.forEach(b=>{ if(b.side_index!==null && b.side_index!==undefined && b.side_index<totals.length){ totals[b.side_index]+=Number(b.amount); counts[b.side_index]++; } });
+  } else (bets||[]).forEach(b=>{
+    const i = (b.side_index===null || b.side_index===undefined) ? -1 : Number(b.side_index);
+    const over = status==='settled';
+    // your own hidden pick shows to you, but it still counts as hidden in the odds
+    if(i>=0 && i<totals.length && (over || !b.hide_pick)){ totals[i]+=Number(b.amount)||0; counts[i]++; }
+    else { hiddenAmt += Number(b.amount)||0; hiddenN++; }
+  });
   const pot = totals.reduce((a,b)=>a+b,0);
-  return {totals, pot, counts};
+  return {totals, pot, counts, hiddenAmt, hiddenN, real, admReal: !!(bets && bets.sideTotReal)};
+}
+// Admin only: switch one match between the public odds and the real odds.
+async function wcaRealOdds(eventId, slot, on){
+  if(typeof IS_ADMIN==='undefined' || IS_ADMIN!==true) return;
+  (WCA_REAL_ODDS[eventId] = WCA_REAL_ODDS[eventId] || {})[slot] = !!on;
+  await refreshBetViews();
 }
 function multiplierFor(pot, sideTotal){
   if(!sideTotal) return null;          // no money on this side yet
@@ -14335,8 +14363,19 @@ function boutHTML(m, isMain, ctx, ord){
 
   const status = ctx.statusBySlot[m.slot] || null;   // 'open'|'closed'|'settled'|'void'|null
   const bets = (ctx.betsBySlot[m.slot] || []);
-  const { totals, pot, counts } = sideTotals(sides, bets);
+  const { totals, pot, counts, hiddenAmt, hiddenN, real, admReal } = sideTotals(sides, bets, status);
   const myBet = ctx.myBetsBySlot[m.slot] || null;     // {side_index, amount} or null
+  const isAdm = (typeof IS_ADMIN!=='undefined' && IS_ADMIN===true);
+  const evIdNow = (bets[0] && bets[0].event_id!=null) ? Number(bets[0].event_id) : (CURRENT_EVENT ? Number(CURRENT_EVENT.id) : 0);
+  // hidden money has no side until the match is over (admin can reveal the real odds)
+  let hidNote = '';
+  if(admReal){
+    hidNote = `<div class="bet-hidnote real"><i class="ti ti-eye" aria-hidden="true"></i> <span><b>Real odds, only you can see this.</b> Hidden picks are counted in.</span>
+      <button type="button" class="spc-mini" onclick="wcaRealOdds(${evIdNow},${Number(m.slot)},false)">Back to public odds</button></div>`;
+  } else if(!real && hiddenN > 0){
+    hidNote = `<div class="bet-hidnote"><i class="ti ti-eye-off" aria-hidden="true"></i> <span><b>${fmtMoney(hiddenAmt)}</b> in ${hiddenN} hidden ${hiddenN===1?'pick':'picks'}, side unknown. The odds only count public picks until the match is over.</span>
+      ${isAdm && (status==='open' || status==='closed') ? `<button type="button" class="spc-mini" onclick="wcaRealOdds(${evIdNow},${Number(m.slot)},true)">Reveal real odds</button>` : ''}</div>`;
+  }
 
   // VS row with per-side pot + multiplier + bet button
   const winIdx = (status==='settled' && ctx.winnerBySlot && ctx.winnerBySlot[m.slot]!==undefined)
@@ -14350,7 +14389,7 @@ function boutHTML(m, isMain, ctx, ord){
     const potLine = pot>0
       ? `<div class="side-pot">${fmtMoney(totals[idx])} <span class="side-share">${Math.round((totals[idx]/pot)*100)}%</span></div>
          <div class="side-mult">${mult?('pays '+mult.toFixed(2)+'×'):''}${isFav?' <span class="favtag">FAV</span>':''}${isDog?' <span class="dogtag">UNDERDOG</span>':''}</div>`
-      : `<div class="side-pot muted">no bets yet</div>`;
+      : `<div class="side-pot muted">${hiddenN>0 ? 'no public bets yet' : 'no bets yet'}</div>`;
     const picked = myBet && myBet.side_index===idx;
     const canBet = status==='open' && ctx.signedIn;
     const betBtn = canBet
@@ -14419,7 +14458,7 @@ function boutHTML(m, isMain, ctx, ord){
         <span class="bb-amt">${fmtMoney(b.amount)}</span></div>`;
     }).join('');
     board = `<details class="bet-board"${isMain?' open':''}>
-      <summary>${bets.length} bet${bets.length>1?'s':''} · ${fmtMoney(pot)} pot, see who's betting</summary>
+      <summary>${bets.length} bet${bets.length>1?'s':''} · ${fmtMoney(real ? pot : pot + hiddenAmt)} pot, see who's betting</summary>
       <div class="bb-list">${rows}</div></details>`;
   }
 
@@ -14442,6 +14481,7 @@ function boutHTML(m, isMain, ctx, ord){
     ${fhSum}
     <div class="bout-head"><div class="bout-label">${esc(headTxt)}${ribbon}</div>${facts ? `<div class="bout-facts">${facts}</div>` : ''}</div>
     <div class="vs-row">${vsRow}</div>
+    ${hidNote}
     ${beltLow}${notes}
     ${status==='settled' ? ratingWidget(m.slot) : ''}
     ${mine}
@@ -14837,15 +14877,27 @@ async function loadFeaturedData(){
 
   const {data:statuses}=await sb.from('match_betting').select('*').eq('event_id',ev.id);
   const {data:board}=await sb.from('v_bet_board').select('*').eq('event_id',ev.id);
-  let sideRows=null;
-  try{ const st=await sb.from('v_bet_side_totals').select('*').eq('event_id',ev.id); if(!st.error) sideRows=st.data||[]; }catch(e){}
   const statusBySlot={}; const winnerBySlot={};
   (statuses||[]).forEach(s=>{
     statusBySlot[s.slot]=s.status;
     if(s.winner_idx!==null && s.winner_idx!==undefined) winnerBySlot[s.slot]=Number(s.winner_idx);
   });
+  /* Hidden picks stay hidden (Nov 2026): the real money on each side, hidden
+     picks included, only comes back for a match that has a result. Until then
+     the odds are worked out from the public picks alone (sideTotals below).
+     The admin can press "Reveal real odds" on a match to see the real numbers. */
+  const realAsk = (typeof IS_ADMIN!=='undefined' && IS_ADMIN===true && WCA_REAL_ODDS[ev.id]) ? WCA_REAL_ODDS[ev.id] : {};
+  const wantReal = Object.keys(realAsk).some(k=>realAsk[k]);
+  let sideRows=null;
+  try{ const st=await sb.rpc('wca_side_totals',{ p_event:ev.id, p_real:wantReal }); if(!st.error) sideRows=st.data||[]; }catch(e){}
   const betsBySlot={};   (board||[]).forEach(b=>{ (betsBySlot[b.slot]=betsBySlot[b.slot]||[]).push(b); });
-  if(sideRows){ sideRows.forEach(t=>{ const a=(betsBySlot[t.slot]=betsBySlot[t.slot]||[]); (a.sideTot=a.sideTot||[]).push(t); }); }
+  if(sideRows){ sideRows.forEach(t=>{
+    const done = statusBySlot[t.slot]==='settled', adm = !!realAsk[t.slot];
+    if(!done && !adm) return;   // not over yet and not asked for: public odds only
+    const a=(betsBySlot[t.slot]=betsBySlot[t.slot]||[]);
+    (a.sideTot=a.sideTot||[]).push(t);
+    if(!done) a.sideTotReal = true;
+  }); }
   const myBetsBySlot={};
   if(CURRENT_USER){
     (board||[]).filter(b=>b.user_id===CURRENT_USER.id).forEach(b=>{ myBetsBySlot[b.slot]={side_index:b.side_index, amount:b.amount, hidden:!!b.hide_pick}; });
@@ -36615,11 +36667,18 @@ async function peLoadPublic(S){
     const boards = await Promise.all(live.map(e => sb.rpc('promo_board', { p_event:e.id })));
     boards.forEach(b => ((b && b.data) || []).forEach(r => { (S.board[r.match_id] = S.board[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; }));
     // who is betting: the shows still taking bets plus the most recent finished ones
-    const listed = S.events.filter(e => e.status !== 'done').concat(S.events.filter(e => e.status === 'done').slice(0, 8));
+    const listed = live.concat(S.events.filter(e => e.status === 'done' && !live.includes(e)).slice(0, 8));
     try{
       const lists = await Promise.all(listed.map(e => sb.rpc('promo_bet_list', { p_event:e.id })));
       lists.forEach(l => ((l && !l.error && l.data) || []).forEach(r => { (S.bets[r.match_id] = S.bets[r.match_id] || []).push(r); }));
-    }catch(e){ /* list not set up yet: the pot totals still show */ }
+    }catch(e){ /* list not set up yet */ }
+    // owner/admin had "Reveal real odds" on: fetch those again so a reload keeps them
+    if(S.realOn && peCanRealOdds(S)){
+      S.realBoard = {};
+      const want = live.filter(e => (S.matches[e.id] || []).some(m => S.realOn[m.id]));
+      const rb = await Promise.all(want.map(e => sb.rpc('promo_real_board', { p_event:e.id })));
+      rb.forEach(b => ((b && !b.error && b.data) || []).forEach(r => { (S.realBoard[r.match_id] = S.realBoard[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; }));
+    }
     if(frSignedIn()){
       const br = await sb.from('promotion_bets').select('*').eq('promotion_id', pid).eq('user_id', CURRENT_USER.id);
       ((br && br.data) || []).forEach(b => { S.mine[b.match_id] = b; });
@@ -37016,7 +37075,7 @@ function peRibbon(m, sides){
   return '';
 }
 function peMatchHTML(S, e, m, i, n){
-  const I = S.info || {}, sides = peSides(m), odds = peOdds(m), board = S.board[m.id] || {}, mine = S.mine[m.id];
+  const I = S.info || {}, sides = peSides(m), odds = peOdds(m), shown = peShownBoard(S, m), board = shown.board, mine = S.mine[m.id];
   const canBet = m.bet_status === 'open' && I.signed_in && I.betting_on !== false;
   const done = m.bet_status === 'settled';
   const isMain = n <= 1 || i === n - 1;
@@ -37051,7 +37110,7 @@ function peMatchHTML(S, e, m, i, n){
         const isDog = sideT > 0 && !isFav && sideT === Math.min(...pos);
         potLine = `<div class="side-pot">${esc(peMoney(I, sideT))} <span class="side-share">${Math.round(sideT / tot * 100)}%</span></div>
           <div class="side-mult">${sideT ? 'pays ' + (tot / sideT).toFixed(2) + '×' : ''}${isFav ? ' <span class="favtag">FAV</span>' : ''}${isDog ? ' <span class="dogtag">UNDERDOG</span>' : ''}</div>`;
-      } else potLine = `<div class="side-pot muted">no bets yet</div>`;
+      } else potLine = `<div class="side-pot muted">${shown.hidN ? 'no public bets yet' : 'no bets yet'}</div>`;
     }
     const picked = mine && mine.status === 'open' && mine.side_idx === k;
     const btn = canBet ? `<button type="button" class="pick-btn${picked || S.open[m.id] === k ? ' picked' : ''}" onclick="peBetPick(${Number(m.id)},${k})">${picked ? '✓ Your pick' : 'Bet this side'}</button>` : '';
@@ -37089,6 +37148,7 @@ function peMatchHTML(S, e, m, i, n){
     ${sum}
     <div class="bout-head"><div class="bout-label">${esc(orderLabel)}${peRibbon(m, sides)}${motnBadge('p', m.id)}</div>${facts ? `<div class="bout-facts">${facts}</div>` : ''}</div>
     <div class="vs-row">${sideHTML || '<div class="fighter"><div class="fname">TBA</div></div>'}</div>
+    ${showMoney ? peHiddenNote(S, e, m, shown) : ''}
     ${beltLow}
     ${peExtrasHTML(m)}
     ${done && m.winner_idx == null ? '<div class="pe-note">No winner. Every bet was given back.</div>' : ''}
@@ -37096,6 +37156,48 @@ function peMatchHTML(S, e, m, i, n){
     ${m.notes ? `<div class="bnotes">${esc(m.notes)}</div>` : ''}
     ${form}${mineHTML}${signIn}${peBetListHTML(S, m, sides)}
   </div>`;
+}
+/* Hidden picks stay hidden (Nov 2026). Until a match has a winner, the money on
+   each side, the % and "pays X" only count PUBLIC picks (from the bet list).
+   Hidden money shows on its own line with no side. Once the match is settled,
+   the real totals from promo_board are used. The owner and the WCA admin can
+   press "Reveal real odds" to see the real numbers on their screen only.
+   returns { board:{ side:{total,n} }, hidAmt, hidN, real, adm } */
+function peShownBoard(S, m){
+  const out = { board:{}, hidAmt:0, hidN:0, real:false, adm:false };
+  if(m.bet_status === 'settled' || m.bet_status === 'refunded'){ out.board = m.bet_status === 'settled' ? (S.board[m.id] || {}) : {}; out.real = true; return out; }
+  if(S.realOn && S.realOn[m.id] && S.realBoard && S.realBoard[m.id]){ out.board = S.realBoard[m.id]; out.real = true; out.adm = true; return out; }
+  (S.bets[m.id] || []).forEach(r => {
+    const amt = Number(r.amount) || 0;
+    const k = (r.side_idx === null || r.side_idx === undefined) ? -1 : Number(r.side_idx);
+    // your own hidden pick shows to you, but it still counts as hidden in the odds
+    if(k >= 0 && !r.hide_pick){ const b = (out.board[k] = out.board[k] || { total:0, n:0 }); b.total += amt; b.n++; }
+    else { out.hidAmt += amt; out.hidN++; }
+  });
+  return out;
+}
+function peCanRealOdds(S){ const I = (S && S.info) || {}; return !!I.is_owner || (typeof IS_ADMIN !== 'undefined' && IS_ADMIN === true); }
+function peHiddenNote(S, e, m, shown){
+  const live = m.bet_status === 'open' || m.bet_status === 'locked';
+  if(shown.adm) return `<div class="bet-hidnote real"><i class="ti ti-eye" aria-hidden="true"></i> <span><b>Real odds, only you can see this.</b> Hidden picks are counted in.</span>
+    <button type="button" class="spc-mini" onclick="peRealOdds(${Number(m.id)},${Number(e.id)},false)">Back to public odds</button></div>`;
+  if(shown.real || !shown.hidN) return '';
+  const I = S.info || {};
+  return `<div class="bet-hidnote"><i class="ti ti-eye-off" aria-hidden="true"></i> <span><b>${esc(peMoney(I, shown.hidAmt))}</b> in ${shown.hidN} hidden ${shown.hidN === 1 ? 'pick' : 'picks'}, side unknown. The odds only count public picks until the match is over.</span>
+    ${live && peCanRealOdds(S) ? `<button type="button" class="spc-mini" onclick="peRealOdds(${Number(m.id)},${Number(e.id)},true)">Reveal real odds</button>` : ''}</div>`;
+}
+// owner or admin: switch one match between the public odds and the real odds
+async function peRealOdds(mid, eid, on){
+  const S = PE.pub; if(!S || !peCanRealOdds(S)) return;
+  S.realOn = S.realOn || {}; S.realBoard = S.realBoard || {};
+  if(on){
+    const { data, error } = await sb.rpc('promo_real_board', { p_event:eid });
+    if(error){ wcaToast('Could not show the real odds', peErr(error), true); return; }
+    (data || []).forEach(r => { (S.realBoard[r.match_id] = S.realBoard[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; });
+    if(!S.realBoard[mid]) S.realBoard[mid] = {};
+  }
+  S.realOn[mid] = !!on;
+  peDrawPublic();
 }
 // "See who's betting" under a match. The amount always shows. A hidden pick
 // says Hidden pick; the promotion's owner and the WCA admin get Reveal.
@@ -37157,9 +37259,10 @@ function peBetEst(mid){
   const m = Object.values(S.matches).flat().find(x => x.id === mid); if(!m || !amt){ out.textContent = ''; return; }
   const I = S.info, mine = S.mine[mid];
   if(I.payout_mode === 'odds'){ const o = Number(peOdds(m)[k]) || 1; out.textContent = 'If they win, you get ' + peMoney(I, Math.floor(amt * o)) + '.'; return; }
-  const b = S.board[mid] || {};
+  const b = peShownBoard(S, m).board;   // public picks only, the same numbers fans see
   let tot = Object.values(b).reduce((a, x) => a + x.total, 0), side = (b[k] || {}).total || 0;
-  if(mine && mine.status === 'open'){ tot -= mine.amount; if(mine.side_idx === k) side -= mine.amount; }
+  // take my own bet out first (only if it is counted in these numbers)
+  if(mine && mine.status === 'open' && !mine.hide_pick){ tot -= mine.amount; if(mine.side_idx === k) side -= mine.amount; }
   const pay = Math.floor(amt * (tot + amt) / Math.max(1, side + amt));
   out.textContent = 'If they win right now, you get about ' + peMoney(I, pay) + '. It moves as more fans bet.';
 }
@@ -37358,7 +37461,7 @@ async function mpeLoadCard(){
   if(!MPE.cur || MPE.cur === 'new') return;
   const [mr, br] = await Promise.all([
     sb.from('promotion_matches').select('*').eq('event_id', MPE.cur).order('slot'),
-    sb.rpc('promo_board', { p_event:MPE.cur })
+    sb.rpc('promo_real_board', { p_event:MPE.cur }).then(r => (r && r.error) ? sb.rpc('promo_board', { p_event:MPE.cur }) : r)
   ]);
   MPE.matches = ((mr && mr.data) || []).sort((a, b) => (a.slot || 0) - (b.slot || 0) || a.id - b.id);
   ((br && br.data) || []).forEach(r => { (MPE.board[r.match_id] = MPE.board[r.match_id] || {})[r.side_idx] = { total:Number(r.total), n:Number(r.bettors) }; });
