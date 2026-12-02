@@ -4304,7 +4304,9 @@ async function loadEvents(){
       L.forEach((m,i)=>{ const t = tl.find(x=>low(x.name)===low(m.title)); const c = t && cs.find(x=>String(x.id)===String(t.division_id));
         em.push({ id:m.id, event_id:m.event_id, slot:L.length-i, match_type:m.match_type||'', championship:m.title||'', division:c ? c.name : '',
           winner_idx:m.winner_idx, sides:asArr(m.sides).map(x=>({ team_name:(x && x.name) || '', members:asArr(x && x.members).map(y=>typeof y==='string' ? y : (y && y.name) || '').filter(Boolean) })) }); }); });
-    EVT.list = ev.filter(e=>e && e.id!=null).sort((a,b)=>showNum(b)-showNum(a) || String(b.event_date||'').localeCompare(String(a.event_date||'')));
+    // newest date first; undated events at the bottom; same day -> higher show number first
+    const evT = e=>{ const n = e && e.event_date ? Date.parse(e.event_date) : NaN; return isNaN(n) ? -Infinity : n; };
+    EVT.list = ev.filter(e=>e && e.id!=null).sort((a,b)=>(evT(b)-evT(a)) || (showNum(b)-showNum(a)) || (Number(b.id)-Number(a.id)));
     EVT.matches = {};
     em.forEach(m=>{ if(m && m.event_id!=null) (EVT.matches[m.event_id] = EVT.matches[m.event_id]||[]).push(m); });
     EVT.status = 'ok'; EVT.msg = '';

@@ -4692,7 +4692,7 @@ const STATE = {
   divisions:{},        // matchKey -> forced division, or "none"
   labels:{},           // UPPERCASE label -> what the graphic says instead
   titleOv:{},          // matchKey -> title on the line for this graphic ("none" = no title)
-  evtSort:"asc",
+  evtSort:"desc",
   ovr:{},              // layerId -> {x,y,scale,rotation,flipped,opacity,visible,z,text}
   order:null,          // explicit layer id order, when the user has reordered
   selected:null,
@@ -10594,7 +10594,7 @@ const GFX = {
   },
   toggleEvtSort(){
     STATE.evtSort = STATE.evtSort==="asc" ? "desc" : "asc";
-    LS.set(LSP+"evtsort",STATE.evtSort);
+    LS.set(LSP+"evtsort2",STATE.evtSort);
     fillEventPicker();
   },
   setText(k,v){
@@ -11664,15 +11664,21 @@ function renderNameOverrides(){
 }
 
 /* ---- event picker ----
-   Sorted with a numeric-aware compare so WCA 2 lands before WCA 10, and events
-   without a date don't scatter. The button next to it flips the direction. */
+   Sorted by event date, newest first by default. Events with no date go to the
+   bottom; same-day events fall back to a numeric-aware name compare (WCA 2
+   before WCA 10). The button next to it flips newest/oldest. */
 function fillEventPicker(){
   const sel=document.getElementById("evtPick");
   if(!sel) return;
   const keep=sel.value;
   const dir=STATE.evtSort==="desc"?-1:1;
-  const list=[...DATA.events].sort((a,b)=>
-    dir*String(a.name||"").localeCompare(String(b.name||""),undefined,{numeric:true,sensitivity:"base"}));
+  const t=e=>{ const n=e&&e.event_date?Date.parse(e.event_date):NaN; return isNaN(n)?null:n; };
+  const list=[...DATA.events].sort((a,b)=>{
+    const ta=t(a), tb=t(b);
+    if(ta===null||tb===null){ if(ta!==tb) return ta===null?1:-1; }
+    else if(ta!==tb) return dir*(ta-tb);
+    return String(a.name||"").localeCompare(String(b.name||""),undefined,{numeric:true,sensitivity:"base"});
+  });
   const opt=e=>{
       const d=e.event_date?new Date(e.event_date):null;
       const when=d&&!isNaN(d)?d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"2-digit"}):"";
@@ -11687,7 +11693,7 @@ function fillEventPicker(){
   const btn=document.getElementById("evtSortBtn");
   if(btn){
     btn.innerHTML=`<i class="ti ti-sort-${STATE.evtSort==="desc"?"descending":"ascending"}"></i>`;
-    btn.title = STATE.evtSort==="desc" ? "Newest / Z to A first, click for A to Z" : "A to Z / oldest first, click to reverse";
+    btn.title = STATE.evtSort==="desc" ? "Newest first, click for oldest first" : "Oldest first, click for newest first";
   }
 }
 
@@ -12820,7 +12826,7 @@ async function boot(){
   applyBranding();
   wireTooltips();
   STATE.bgLib=LS.get(LSP+"bglib",[]);
-  STATE.evtSort=LS.get(LSP+"evtsort","asc");
+  STATE.evtSort=LS.get(LSP+"evtsort2","desc");
   STATE.snap=LS.get(LSP+"snap",true);
   STATE.autoPane=LS.get(LSP+"autopane",true);
   STATE.customThemes=LS.get(LSP+"themes",[]);
