@@ -6121,6 +6121,20 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   .ce-st.approved{color:#5DCAA5;} .ce-st.rejected{color:#ff8a96;}
   .ce-note{flex-basis:100%;font-size:14px;color:var(--muted);}
   .ce-card{scroll-margin-top:210px;}          /* lands below the sticky header when opened from Account */
+  /* AI tendencies (My Character): owner only, with change requests to WCA */
+  .ait-sec{font-family:var(--font-display);font-size:20px;color:#fff;margin:24px 0 4px;padding-top:14px;border-top:1px solid var(--line);}
+  .ait-pair{display:flex;gap:10px;}
+  .ait-box{border:1px solid rgba(var(--gold-rgb),.45);border-radius:10px;padding:12px 14px;margin:12px 0 4px;font-family:var(--font-body);font-size:15px;line-height:1.5;color:var(--txt-2);background:rgba(var(--gold-rgb),.06);}
+  .ait-box.bad{border-color:rgba(255,138,150,.5);background:rgba(255,138,150,.06);}
+  .ait-box b{color:#fff;}
+  .ait-list{margin-top:10px;}
+  .ait-row{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr 72px 86px;align-items:center;gap:12px;padding:8px 6px;border-top:1px solid var(--line);border-radius:6px;}
+  .ait-row.ch{background:rgba(var(--gold-rgb),.09);}
+  .ait-l{font-family:var(--font-body);font-size:15px;color:var(--txt);}
+  .ait-row input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;}
+  .ait-n{width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--font-body);font-size:15px;padding:7px 8px;text-align:center;}
+  .ait-was{font-family:var(--font-body);font-size:14px;color:var(--gold);}
+  @media(max-width:640px){ .ait-row{grid-template-columns:1fr 64px 70px;} .ait-l{grid-column:1/-1;} }
   @media(max-width:760px){ .ce-card{scroll-margin-top:84px;} }
   @media(max-width:640px){ .ce-row{grid-template-columns:1fr;} .ce-card{padding:16px;} }
   /* the Account page card for owners: hard to miss */
@@ -10325,6 +10339,8 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
         <div id="dh-char-edit"></div>
         <!-- Stories and relationships: the player writes their own character's (shared Stories editor, player mode) -->
         <div id="dh-char-stories"></div>
+        <!-- AI tendencies: only the owner and WCA see these; owners ask WCA for changes -->
+        <div id="dh-char-ai" hidden></div>
         <div id="dh-char-history"></div>
         <!-- a promotion character: its overview or its edit form -->
         <div id="dh-pc"></div>
@@ -29389,7 +29405,7 @@ async function mcRender(){
 }
 function mcDraw(){
   const host = $d('dh-mc'); if(!host) return;
-  const wcaBox = ['dh-char-full', 'dh-char-edit', 'dh-char-stories', 'dh-char-history'].map(id => $d(id));
+  const wcaBox = ['dh-char-full', 'dh-char-edit', 'dh-char-stories', 'dh-char-history', 'dh-char-ai'].map(id => $d(id));
   const pc = $d('dh-pc');
   const tabN = document.querySelector('#dh-tabs [data-dtab="character"] .dh-tab-n'); if(tabN) tabN.textContent = MC.list.length || '';
   if(!MC.list.length){
@@ -29410,20 +29426,22 @@ function mcDraw(){
   </section>
   <div class="mc-bar" style="--pc:${it.color}">
     <div class="mc-bar-t">${mcFace(it, 'mc-bar-face')}<div><b>${E(it.name)}</b><span>${it.kind === 'wca' ? 'WCA character' : 'Plays for ' + E(it.org)}</span></div></div>
-    <div class="mc-views" role="tablist">${[['overview', 'Overview', 'ti-id'], ['edit', 'Edit character', 'ti-pencil']].concat(it.kind === 'wca' ? [['stories', 'Stories', 'ti-book-2']] : [])
+    <div class="mc-views" role="tablist">${[['overview', 'Overview', 'ti-id'], ['edit', 'Edit character', 'ti-pencil']].concat(it.kind === 'wca' ? [['stories', 'Stories', 'ti-book-2'], ['ai', 'In-game stats', 'ti-chart-bar']] : [])
       .map(([k, l, ic]) => `<button type="button" role="tab" class="${MC.view === k ? 'on' : ''}" aria-selected="${MC.view === k}" onclick="mcView('${k}')"><i class="ti ${ic}" aria-hidden="true"></i> ${l}</button>`).join('')}</div>
   </div>`;
   if(it.kind === 'wca'){
     if(pc) pc.innerHTML = '';
-    const [full, edit, stories, hist] = wcaBox;
+    const [full, edit, stories, hist, aiBox] = wcaBox;
     if(full) full.hidden = MC.view !== 'overview';
     if(hist) hist.hidden = MC.view !== 'overview';
     if(edit) edit.hidden = MC.view !== 'edit';
     if(stories) stories.hidden = MC.view !== 'stories';
+    if(aiBox) aiBox.hidden = MC.view !== 'ai';
     DH_CHAR = it.w; DH_CHAR_DONE = true; CE_CUR = it.w;
     if(MC.view === 'overview') renderDhCharFull();
     if(MC.view === 'edit') ceRender();
     if(MC.view === 'stories') dhStoriesRender();
+    if(MC.view === 'ai') aitRender();
     return;
   }
   wcaBox.forEach(b => { if(b) b.hidden = true; });
@@ -29549,6 +29567,151 @@ async function mcCancel(id, btn){
   await mcLoad(); mcDraw();
 }
 window.mcPick = mcPick; window.mcView = mcView; window.mcSend = mcSend; window.mcCancel = mcCancel; window.mcGoPage = mcGoPage;
+
+/* ---- In-game stats (Dec 2026) ----
+   Personality, height, weight, classes and AI tendencies for a WCA character. Owners can't
+   change these directly: they move what they want and send ONE request per character
+   (wca_ai_requests). They can change it while it waits. WCA sets it in the game, then
+   approves it in admin, which updates the vault and the public profile.
+   AI tendencies are seen only by the owners and WCA (wca_ai_tendencies). Attributes stay WCA only.
+   SQL: the AI tendencies SQL, then the in-game stat requests SQL. */
+const AIT_KEYS = ['Combo Tendency', 'Combo Selection Towards', 'Combo Selection Neutral', 'Combo Selection Away', 'Submissions Tendency',
+  'Light Strike Tendency', 'Heavy Strike Tendency', 'Light Grapple Tendency', 'Heavy Grapple Tendency', 'Ground Strike Tendency',
+  'Ground Grapple Tendency', 'Environmental Strike Tendency', 'Environmental Grapple Tendency', 'Dive Tendency', 'Daredevil Dive Tendency',
+  'In Ring Springboard Tendency', 'Ringside Springboard Tendency', 'Limb Targeting Tendency', 'Running Attack Tendency', 'Dodging Tendency',
+  'Weapon Usage Tendency', 'Table Usage Tendency', 'Possum Attack And Pin Tendency', 'Instant Recovery Tendency', 'Ring Escape Tendency', 'Pin Combo Tendency'];
+const AIT_STYLES = ['Giant', 'High Flyer', 'Powerhouse', 'Striker', 'Technician'];
+const AIT_WCLASS = ['Cruiserweight', 'Light Heavyweight', 'Heavyweight', 'Super Heavyweight'];
+const AIT = { wid:null, cur:null, req:null, now:null };
+function aitLabel(k){ return k.replace(/ Tendency$/, ''); }
+function aitHeight(v){ const m = String(v || '').match(/(\d+)\s*'\s*(\d+)?/); return m ? { ft:+m[1], inch:+(m[2] || 0) } : null; }
+function aitLbs(v){ const n = parseInt(String(v || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? '' : n; }
+async function aitRender(){
+  const host = $d('dh-char-ai'), w = CE_CUR;
+  if(!host || !w) return;
+  host.innerHTML = '<div class="loading">Loading…</div>';
+  AIT.wid = w.id; AIT.cur = null; AIT.req = null;
+  let t = null, r = null, fresh = null;
+  try{
+    [t, r, fresh] = await Promise.all([
+      sb.from('wca_ai_tendencies').select('game,ai').eq('wrestler_id', w.id).maybeSingle(),
+      sb.from('wca_ai_requests').select('*').eq('wrestler_id', w.id).maybeSingle(),
+      sb.from('wrestlers').select('height,weight,game').eq('id', w.id).maybeSingle()]);
+  }catch(e){}
+  if(AIT.wid !== w.id) return;   // switched character while loading
+  AIT.cur = (t && !t.error && t.data) ? t.data : null;
+  AIT.req = (r && !r.error && r.data) ? r.data : null;
+  const src = (fresh && !fresh.error && fresh.data) ? fresh.data : w;
+  const g = (src.game && typeof src.game === 'object') ? src.game : {};
+  AIT.now = { height:src.height || '', weight:src.weight || '', style:g.style || '', wclass:g.wclass || '', traits:(g.traits && typeof g.traits === 'object') ? g.traits : {} };
+  aitDraw();
+}
+function aitDraw(){
+  const host = $d('dh-char-ai'), w = CE_CUR;
+  if(!host || !w || !AIT.now) return;
+  const now = AIT.now, cur = AIT.cur && AIT.cur.ai ? AIT.cur.ai : {};
+  const req = AIT.req, pend = req && req.status === 'pending';
+  const ns = (pend && req.new_stats) || {}, na = (pend && req.new_ai) || {};
+  // personality: what they asked for, else what's set now
+  const tStart = { _s:100 };
+  PM_TRAITS.forEach(([k]) => { if(ns.traits && ns.traits[k] != null) tStart[k] = ns.traits[k];
+    else if(now.traits[k] != null && now.traits[k] !== '') tStart[k] = trScale(now.traits, k); });
+  const h = aitHeight(ns.height || now.height), lb = aitLbs(ns.weight || now.weight);
+  const style = ns.style || now.style, wclass = ns.wclass || now.wclass;
+  const opt = (list, v) => `<option value=""></option>` + list.map(x => `<option${x === v ? ' selected' : ''}>${E(x)}</option>`).join('');
+  const keys = AIT_KEYS.filter(k => cur[k] != null).concat(Object.keys(cur).filter(k => !AIT_KEYS.includes(k)));
+  const rows = keys.map(k => { const v = Math.max(0, Math.min(100, Math.round(Number(na[k] != null ? na[k] : cur[k]) || 0))), c = Math.round(Number(cur[k]) || 0), ch = v !== c;
+    return `<div class="ait-row${ch ? ' ch' : ''}" data-k="${escAttr(k)}" data-cur="${c}">
+      <span class="ait-l">${E(aitLabel(k))}</span>
+      <input type="range" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))}" oninput="aitSet(this)">
+      <input type="number" class="ait-n" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))} number" oninput="aitSet(this)">
+      <span class="ait-was">${ch ? 'now ' + c : ''}</span></div>`; }).join('');
+  const box = pend
+    ? `<div class="ait-box"><b>Your request is waiting for WCA.</b> You can still change anything here and send it again until WCA finishes it.</div>`
+    : (req && req.status === 'rejected'
+      ? `<div class="ait-box bad"><b>WCA didn't make your last request.</b>${req.review_note ? ' WCA’s note: ' + E(req.review_note) : ''} You can send a new one.</div>` : '');
+  host.innerHTML = `<div class="ce-card" id="ait-card">
+    <div class="ce-kick"><i class="ti ti-chart-bar"></i> In-game stats</div><h3 class="ce-name">${E(w.name)}</h3>
+    <p class="ce-p">These are set in the game by WCA. Change anything you want below and send it as a request. WCA sets it in the game first, then approves it, and it shows on your profile. Attributes are set by WCA only.</p>
+    ${box}
+    <div class="ait-sec">Personality</div>
+    ${pmTraitsHTML('aitp', tStart)}
+    <div class="ait-sec">Body and class</div>
+    <div class="ce-row">
+      <div><label class="ce-l">Height</label><div class="ait-pair">
+        <select id="ait-ft" class="ce-in" aria-label="Feet"><option value=""></option>${[4,5,6,7,8].map(n => `<option value="${n}"${h && h.ft === n ? ' selected' : ''}>${n} ft</option>`).join('')}</select>
+        <select id="ait-in" class="ce-in" aria-label="Inches"><option value=""></option>${[...Array(12).keys()].map(n => `<option value="${n}"${h && h.inch === n ? ' selected' : ''}>${n} in</option>`).join('')}</select></div></div>
+      <div><label class="ce-l" for="ait-lb">Weight <span class="ce-opt">(lbs)</span></label><input id="ait-lb" class="ce-in" type="number" min="50" max="700" step="1" value="${lb}"></div>
+    </div>
+    <div class="ce-row">
+      <div><label class="ce-l" for="ait-style">Wrestler class</label><select id="ait-style" class="ce-in">${opt(AIT_STYLES, style)}</select></div>
+      <div><label class="ce-l" for="ait-wc">Weight class</label><select id="ait-wc" class="ce-in">${opt(AIT_WCLASS, wclass)}</select></div>
+    </div>
+    <div class="ait-sec">AI tendencies</div>
+    ${keys.length
+      ? `<p class="ce-p">How often the game has ${E(w.name)} go for each kind of move in a match. Higher means more often, from 0 to 100. Only you and WCA can see these.</p><div class="ait-list">${rows}</div>`
+      : `<p class="ce-p">WCA hasn't added ${E(w.name)}'s AI tendencies yet.</p>`}
+    <label class="ce-l" for="ait-note">Reason <span class="ce-opt">(optional)</span></label>
+    <textarea id="ait-note" class="ce-in" rows="3" maxlength="600" placeholder="For example: I'm a striker and submission specialist, I don't want dives.">${E(pend ? (req.note || '') : '')}</textarea>
+    <div class="ce-acts">
+      <button class="hbtn primary" id="ait-send" onclick="aitSend()"><i class="ti ti-send"></i> <span class="hbtn-label">${pend ? 'Update my request' : 'Send request'}</span></button>
+      ${pend ? `<button class="hbtn" onclick="aitCancel(this)"><span class="hbtn-label">Cancel my request</span></button>` : ''}
+      <button class="hbtn" onclick="aitDraw()"><span class="hbtn-label">Undo my changes</span></button>
+      <span class="ce-msg" id="ait-msg"></span>
+    </div>
+  </div>`;
+}
+function aitSet(el){
+  const row = el.closest('.ait-row'); if(!row) return;
+  let v = Math.round(Number(el.value)); if(isNaN(v)) return;
+  v = Math.max(0, Math.min(100, v));
+  row.querySelectorAll('input').forEach(i => { if(i !== el) i.value = v; });
+  if(el.type === 'number' && String(el.value) !== '' && Number(el.value) !== v) el.value = v;
+  const c = Number(row.dataset.cur), ch = v !== c;
+  row.classList.toggle('ch', ch);
+  row.querySelector('.ait-was').textContent = ch ? 'now ' + c : '';
+}
+// everything that differs from what's set now
+function aitPicked(){
+  const now = AIT.now || {}, ai = {}, st = {};
+  document.querySelectorAll('#ait-card .ait-row').forEach(r => { const v = Math.round(Number(r.querySelector('input[type=range]').value));
+    if(v !== Number(r.dataset.cur)) ai[r.dataset.k] = v; });
+  const tr = pmReadTraits('aitp'), tch = {};
+  PM_TRAITS.forEach(([k]) => { if(tr[k] == null) return; const was = (now.traits[k] != null && now.traits[k] !== '') ? trScale(now.traits, k) : null;
+    if(was === null || tr[k] !== was) tch[k] = tr[k]; });
+  if(Object.keys(tch).length) st.traits = tch;
+  const ft = ($d('ait-ft') || {}).value, inch = ($d('ait-in') || {}).value;
+  if(ft !== '' && ft != null){ const hv = ft + "'" + (inch === '' ? 0 : inch) + '"'; const o = aitHeight(now.height);
+    if(!o || o.ft !== +ft || o.inch !== +(inch || 0)) st.height = hv; }
+  const lb = aitLbs(($d('ait-lb') || {}).value); if(lb !== '' && lb !== aitLbs(now.weight)) st.weight = lb + ' lbs';
+  const sty = ($d('ait-style') || {}).value, wc = ($d('ait-wc') || {}).value;
+  if(sty && sty !== now.style) st.style = sty;
+  if(wc && wc !== now.wclass) st.wclass = wc;
+  return { ai, st };
+}
+function aitMsg(t, ok){ const m = $d('ait-msg'); if(m){ m.textContent = t || ''; m.className = 'ce-msg ' + (ok ? 'ok' : 'bad'); } }
+async function aitSend(){
+  const w = CE_CUR; if(!w) return;
+  const { ai, st } = aitPicked();
+  if(!Object.keys(ai).length && !Object.keys(st).length){ aitMsg('Change at least one thing first.', false); return; }
+  const btn = $d('ait-send'); if(btn) btn.disabled = true;
+  const { error } = await sb.rpc('submit_stat_request', { p_wrestler_id:w.id, p_ai:ai, p_stats:st, p_note:(($d('ait-note') || {}).value || '').trim() || null, p_as_user:mcAsUser() });
+  if(btn) btn.disabled = false;
+  if(error){ aitMsg('Could not send it: ' + String(error.message || '').replace(/^.*?:\s*/, ''), false); return; }
+  if(typeof wcaToast === 'function') wcaToast('Sent to WCA', 'Your request for ' + w.name + ' is waiting for WCA.');
+  await aitRender();
+  aitMsg('Sent! WCA will look at it soon.', true);
+}
+async function aitCancel(btn){
+  const w = CE_CUR; if(!w) return;
+  if(btn && !btn.dataset.sure){ btn.dataset.sure = '1'; btn.querySelector('.hbtn-label').textContent = 'Tap again to cancel it';
+    setTimeout(() => { if(btn.isConnected){ delete btn.dataset.sure; btn.querySelector('.hbtn-label').textContent = 'Cancel my request'; } }, 5000); return; }
+  const { error } = await sb.rpc('cancel_ai_request', { p_wrestler_id:w.id, p_as_user:mcAsUser() });
+  if(error){ aitMsg('Could not cancel it: ' + String(error.message || '').replace(/^.*?:\s*/, ''), false); return; }
+  await aitRender();
+  aitMsg('Your request was canceled.', true);
+}
+window.aitSet = aitSet; window.aitSend = aitSend; window.aitCancel = aitCancel; window.aitDraw = aitDraw;
 
 /* ---- tabs ---- */
 function dhShow(tab){
