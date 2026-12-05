@@ -29582,7 +29582,7 @@ const AIT_KEYS = ['Combo Tendency', 'Combo Selection Towards', 'Combo Selection 
   'Weapon Usage Tendency', 'Table Usage Tendency', 'Possum Attack And Pin Tendency', 'Instant Recovery Tendency', 'Ring Escape Tendency', 'Pin Combo Tendency'];
 const AIT_STYLES = ['Giant', 'High Flyer', 'Powerhouse', 'Striker', 'Technician'];
 const AIT_WCLASS = ['Cruiserweight', 'Light Heavyweight', 'Heavyweight', 'Super Heavyweight'];
-const AIT = { wid:null, cur:null, req:null, now:null };
+const AIT = { wid:null, cur:null, req:null, now:null, sheet:'' };
 function aitLabel(k){ return k.replace(/ Tendency$/, ''); }
 function aitHeight(v){ const m = String(v || '').match(/(\d+)\s*'\s*(\d+)?/); return m ? { ft:+m[1], inch:+(m[2] || 0) } : null; }
 function aitLbs(v){ const n = parseInt(String(v || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? '' : n; }
@@ -29591,13 +29591,17 @@ async function aitRender(){
   if(!host || !w) return;
   host.innerHTML = '<div class="loading">Loading…</div>';
   AIT.wid = w.id; AIT.cur = null; AIT.req = null;
-  let t = null, r = null, fresh = null;
+  let t = null, r = null, fresh = null, lk = null;
   try{
-    [t, r, fresh] = await Promise.all([
+    [t, r, fresh, lk] = await Promise.all([
       sb.from('wca_ai_tendencies').select('game,ai').eq('wrestler_id', w.id).maybeSingle(),
       sb.from('wca_ai_requests').select('*').eq('wrestler_id', w.id).maybeSingle(),
-      sb.from('wrestlers').select('height,weight,game').eq('id', w.id).maybeSingle()]);
+      sb.from('wrestlers').select('height,weight,game').eq('id', w.id).maybeSingle(),
+      // the full character spreadsheet link: only owners and WCA can read it (wca_owner_links)
+      sb.from('wca_owner_links').select('url').eq('key', 'caw_sheet').maybeSingle()]);
   }catch(e){}
+  const lu = lk && !lk.error && lk.data ? String(lk.data.url || '') : '';
+  AIT.sheet = /^https:\/\/docs\.google\.com\//.test(lu) ? lu : '';
   if(AIT.wid !== w.id) return;   // switched character while loading
   AIT.cur = (t && !t.error && t.data) ? t.data : null;
   AIT.req = (r && !r.error && r.data) ? r.data : null;
@@ -29632,6 +29636,8 @@ function aitDraw(){
       ? `<div class="ait-box bad"><b>WCA didn't make your last request.</b>${req.review_note ? ' WCA’s note: ' + E(req.review_note) : ''} You can send a new one.</div>` : '');
   host.innerHTML = `<div class="ce-card" id="ait-card">
     <div class="ce-kick"><i class="ti ti-chart-bar"></i> In-game stats</div><h3 class="ce-name">${E(w.name)}</h3>
+    ${AIT.sheet ? `<div class="ait-box"><b>Full character sheet.</b> Every WCA character's full details and complete moveset, including yours. Find your character's tab along the bottom.
+      <div class="ce-acts" style="margin-top:10px"><a class="hbtn primary" href="${escAttr(AIT.sheet)}" target="_blank" rel="noopener"><i class="ti ti-table"></i> <span class="hbtn-label">Open the character sheet</span></a></div></div>` : ''}
     <p class="ce-p">These are set in the game by WCA. Change anything you want below and send it as a request. WCA sets it in the game first, then approves it, and it shows on your profile. Attributes are set by WCA only.</p>
     ${box}
     <div class="ait-sec">Personality</div>
