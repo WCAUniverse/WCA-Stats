@@ -29582,7 +29582,7 @@ const AIT_KEYS = ['Combo Tendency', 'Combo Selection Towards', 'Combo Selection 
   'Weapon Usage Tendency', 'Table Usage Tendency', 'Possum Attack And Pin Tendency', 'Instant Recovery Tendency', 'Ring Escape Tendency', 'Pin Combo Tendency'];
 const AIT_STYLES = ['Giant', 'High Flyer', 'Powerhouse', 'Striker', 'Technician'];
 const AIT_WCLASS = ['Cruiserweight', 'Light Heavyweight', 'Heavyweight', 'Super Heavyweight'];
-const AIT = { wid:null, cur:null, req:null, now:null, sheet:'' };
+const AIT = { wid:null, cur:null, req:null, now:null, sheet:'', tpl:[], styles:'' };
 function aitLabel(k){ return k.replace(/ Tendency$/, ''); }
 function aitHeight(v){ const m = String(v || '').match(/(\d+)\s*'\s*(\d+)?/); return m ? { ft:+m[1], inch:+(m[2] || 0) } : null; }
 function aitLbs(v){ const n = parseInt(String(v || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? '' : n; }
@@ -29591,17 +29591,24 @@ async function aitRender(){
   if(!host || !w) return;
   host.innerHTML = '<div class="loading">Loading…</div>';
   AIT.wid = w.id; AIT.cur = null; AIT.req = null;
-  let t = null, r = null, fresh = null, lk = null;
+  let t = null, r = null, fresh = null, lk = null, tp = null, sl = null;
   try{
-    [t, r, fresh, lk] = await Promise.all([
+    [t, r, fresh, lk, tp, sl] = await Promise.all([
       sb.from('wca_ai_tendencies').select('game,ai').eq('wrestler_id', w.id).maybeSingle(),
       sb.from('wca_ai_requests').select('*').eq('wrestler_id', w.id).maybeSingle(),
       sb.from('wrestlers').select('height,weight,game').eq('id', w.id).maybeSingle(),
       // the full character spreadsheet link: only owners and WCA can read it (wca_owner_links)
-      sb.from('wca_owner_links').select('url').eq('key', 'caw_sheet').maybeSingle()]);
+      sb.from('wca_owner_links').select('url').eq('key', 'caw_sheet').maybeSingle(),
+      // fighting style templates (WCA Class Templates, loaded in the vault)
+      sb.from('wca_templates').select('data').eq('id', '2K26').maybeSingle(),
+      // the public fighting styles spreadsheet (its own button, apart from the character sheet)
+      sb.from('wca_owner_links').select('url').eq('key', 'styles_sheet').maybeSingle()]);
   }catch(e){}
   const lu = lk && !lk.error && lk.data ? String(lk.data.url || '') : '';
   AIT.sheet = /^https:\/\/docs\.google\.com\//.test(lu) ? lu : '';
+  const su = sl && !sl.error && sl.data ? String(sl.data.url || '') : '';
+  AIT.styles = /^https:\/\//.test(su) ? su : '';
+  AIT.tpl = (tp && !tp.error && tp.data && tp.data.data && Array.isArray(tp.data.data.list)) ? tp.data.data.list.map(x => ({ name:x.name, cls:x.cls, desc:x.desc })) : [];
   if(AIT.wid !== w.id) return;   // switched character while loading
   AIT.cur = (t && !t.error && t.data) ? t.data : null;
   AIT.req = (r && !r.error && r.data) ? r.data : null;
@@ -29653,6 +29660,12 @@ function aitDraw(){
       <div><label class="ce-l" for="ait-style">Wrestler class</label><select id="ait-style" class="ce-in">${opt(AIT_STYLES, style)}</select></div>
       <div><label class="ce-l" for="ait-wc">Weight class</label><select id="ait-wc" class="ce-in">${opt(AIT_WCLASS, wclass)}</select></div>
     </div>
+    ${AIT.tpl.length ? `<div class="ait-sec">Fighting style</div>
+    <p class="ce-p">Pick the style that fits ${E(w.name)} best. WCA uses it to set the attributes and AI tendencies in the game.</p>
+    <select id="ait-tpl" class="ce-in" aria-label="Fighting style" onchange="aitTplShow()">${aitTplOptions(ns.template || '')}</select>
+    <div id="ait-tpl-desc"></div>` : ''}
+    ${AIT.styles ? `<div class="ait-box"><b>Fighting styles list.</b> Every style you can pick, what it fits and its numbers, all in one spreadsheet.
+      <div class="ce-acts" style="margin-top:10px"><a class="hbtn" href="${escAttr(AIT.styles)}" target="_blank" rel="noopener"><i class="ti ti-list-details"></i> <span class="hbtn-label">See the fighting styles</span></a></div></div>` : ''}
     <div class="ait-sec">AI tendencies</div>
     ${keys.length
       ? `<p class="ce-p">How often the game has ${E(w.name)} go for each kind of move in a match. Higher means more often, from 0 to 100. Only you and WCA can see these.</p><div class="ait-list">${rows}</div>`
@@ -29666,6 +29679,7 @@ function aitDraw(){
       <span class="ce-msg" id="ait-msg"></span>
     </div>
   </div>`;
+  aitTplShow();
 }
 function aitSet(el){
   const row = el.closest('.ait-row'); if(!row) return;
@@ -29693,7 +29707,23 @@ function aitPicked(){
   const sty = ($d('ait-style') || {}).value, wc = ($d('ait-wc') || {}).value;
   if(sty && sty !== now.style) st.style = sty;
   if(wc && wc !== now.wclass) st.wclass = wc;
+  const tpl = ($d('ait-tpl') || {}).value; if(tpl) st.template = tpl;
   return { ai, st };
+}
+// styles grouped by class A to Z ("Any class" last), styles A to Z inside each group
+function aitTplGroups(){
+  const g = {}; AIT.tpl.forEach(t => { (g[t.cls] = g[t.cls] || []).push(t); });
+  return Object.keys(g).sort((a, b) => (a === 'Any class') - (b === 'Any class') || a.localeCompare(b))
+    .map(k => ({ cls:k, list:g[k].slice().sort((a, b) => a.name.localeCompare(b.name)) }));
+}
+function aitTplOptions(pick){
+  return `<option value="">Keep it as it is</option>` + aitTplGroups().map(g => `<optgroup label="${escAttr(g.cls)}">${g.list
+    .map(t => `<option value="${escAttr(t.name)}"${t.name === pick ? ' selected' : ''}>${E(t.name)}</option>`).join('')}</optgroup>`).join('');
+}
+function aitTplShow(){
+  const sel = $d('ait-tpl'), box = $d('ait-tpl-desc'); if(!sel || !box) return;
+  const t = AIT.tpl.find(x => x.name === sel.value);
+  box.innerHTML = t ? `<div class="ait-box"><b>${E(t.name)}</b><br>${E(t.desc)}</div>` : '';
 }
 function aitMsg(t, ok){ const m = $d('ait-msg'); if(m){ m.textContent = t || ''; m.className = 'ce-msg ' + (ok ? 'ok' : 'bad'); } }
 async function aitSend(){
@@ -29717,7 +29747,7 @@ async function aitCancel(btn){
   await aitRender();
   aitMsg('Your request was canceled.', true);
 }
-window.aitSet = aitSet; window.aitSend = aitSend; window.aitCancel = aitCancel; window.aitDraw = aitDraw;
+window.aitTplShow = aitTplShow; window.aitSet = aitSet; window.aitSend = aitSend; window.aitCancel = aitCancel; window.aitDraw = aitDraw;
 
 /* ---- tabs ---- */
 function dhShow(tab){
