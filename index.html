@@ -6128,6 +6128,29 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   .ait-box.bad{border-color:rgba(255,138,150,.5);background:rgba(255,138,150,.06);}
   .ait-box b{color:#fff;}
   .ait-list{margin-top:10px;}
+  /* side by side request page (Dec 2026): name | now | change to, one line per item */
+  .aw-row{display:grid;grid-template-columns:minmax(170px,1fr) minmax(110px,.7fr) minmax(220px,1.6fr);align-items:center;gap:12px;padding:8px 8px;border-top:1px solid var(--line);border-radius:6px;font-family:var(--font-body);font-size:15px;}
+  .aw-row.ch{background:rgba(var(--gold-rgb),.10);}
+  .aw-row.ch .aw-l{color:var(--gold);}
+  .aw-th{border-top:none;padding-bottom:2px;font-size:14px;color:var(--txt-3,#9a9aa5);text-transform:uppercase;letter-spacing:.04em;}
+  .aw-l{color:#fff;}
+  .aw-now{color:var(--txt-2);font-weight:600;}
+  .aw-none{color:var(--txt-3,#9a9aa5);font-weight:400;}
+  .aw-new{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .aw-new input[type=range]{flex:1;min-width:110px;accent-color:var(--gold);cursor:pointer;}
+  .aw-new .ce-in{margin:0;}
+  .aw-num{width:76px;}
+  .aw-d{min-width:40px;color:var(--gold);font-weight:700;font-size:15px;}
+  .aw-w{color:var(--txt-2);font-size:14px;}
+  .aw-bad{color:#ff8a96;font-size:15px;}
+  .aw-pair{display:flex;gap:8px;}
+  .aw-tr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;}
+  .ait-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-family:var(--font-body);font-size:16px;}
+  .ait-sum > span:first-child{color:var(--txt-2);}
+  .ait-sum b{font-size:22px;color:#fff;}
+  .ait-sum b.new{color:var(--gold);}
+  .ait-sum b.over{color:#ff8a96;}
+  @media(max-width:640px){ .aw-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);} .aw-l{grid-column:1/-1;} .aw-th .aw-l{display:none;} }
   .ait-row{display:grid;grid-template-columns:minmax(150px,1.1fr) 2fr 72px 86px;align-items:center;gap:12px;padding:8px 6px;border-top:1px solid var(--line);border-radius:6px;}
   .ait-row.ch{background:rgba(var(--gold-rgb),.09);}
   .ait-l{font-family:var(--font-body);font-size:15px;color:var(--txt);}
@@ -29582,10 +29605,25 @@ const AIT_KEYS = ['Combo Tendency', 'Combo Selection Towards', 'Combo Selection 
   'Weapon Usage Tendency', 'Table Usage Tendency', 'Possum Attack And Pin Tendency', 'Instant Recovery Tendency', 'Ring Escape Tendency', 'Pin Combo Tendency'];
 const AIT_STYLES = ['Giant', 'High Flyer', 'Powerhouse', 'Striker', 'Technician'];
 const AIT_WCLASS = ['Cruiserweight', 'Light Heavyweight', 'Heavyweight', 'Super Heavyweight'];
-const AIT = { wid:null, cur:null, req:null, now:null, sheet:'', tpl:[], styles:'' };
+const AIT = { wid:null, cur:null, req:null, now:null, sheet:'', tpl:[], T:null, styles:'' };
+// attributes in the game's order (WWE 2K26 has 24, incl. Power and Technical Submission Defense)
+const AIT_ATTRS = ['Arm Power', 'Leg Power', 'Grapple Offense', 'Running Offense', 'Aerial Offense', 'Aerial Range', 'Power Submission Offense',
+  'Technical Submission Offense', 'Strike Reversal', 'Grapple Reversal', 'Aerial Reversal', 'Body Durability', 'Arm Durability', 'Leg Durability',
+  'Power Submission Defense', 'Technical Submission Defense', 'Pin Escape', 'Strength', 'Stamina', 'Agility', 'Movement Speed', 'Recovery', 'Special', 'Finisher'];
+// overall rating = 30 + each attribute's points above 30 times its weight (fitted to WWE 2K26, same as the CAW Vault)
+const AIT_OVR_W = [0.0841, 0.06372, 0.10052, 0.09111, 0.04223, 0.0097, 0.06203, 0.07067, 0.04064, 0.04484, 0.02575, 0.06871, 0.03795, 0.02191,
+  0.05889, 0.08053, 0.07905, 0.09238, 0.06321, 0.02933, 0.0097, 0.02556, 0.05048, 0.06477];
+const AIT_MAX = 85;
+const AIT_STAGES = [['rookie', 'Rookie', 79], ['rising', 'Up and Coming', 82], ['vet', 'Veteran', 85]];
 function aitLabel(k){ return k.replace(/ Tendency$/, ''); }
 function aitHeight(v){ const m = String(v || '').match(/(\d+)\s*'\s*(\d+)?/); return m ? { ft:+m[1], inch:+(m[2] || 0) } : null; }
 function aitLbs(v){ const n = parseInt(String(v || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? '' : n; }
+function aitOvr(vals){
+  if(AIT_ATTRS.some((a, i) => vals[i] === '' || vals[i] == null || !isFinite(Number(vals[i])))) return null;
+  let s = 30; AIT_ATTRS.forEach((a, i) => { s += AIT_OVR_W[i] * (Number(vals[i]) - 30); });
+  return Math.round(s);
+}
+function aitCaps(wc){ const T = AIT.T; return (T && T.caps && (T.caps[wc] || T.caps['Heavyweight'])) || AIT_ATTRS.map(() => 100); }
 async function aitRender(){
   const host = $d('dh-char-ai'), w = CE_CUR;
   if(!host || !w) return;
@@ -29608,35 +29646,52 @@ async function aitRender(){
   AIT.sheet = /^https:\/\/docs\.google\.com\//.test(lu) ? lu : '';
   const su = sl && !sl.error && sl.data ? String(sl.data.url || '') : '';
   AIT.styles = /^https:\/\//.test(su) ? su : '';
-  AIT.tpl = (tp && !tp.error && tp.data && tp.data.data && Array.isArray(tp.data.data.list)) ? tp.data.data.list.map(x => ({ name:x.name, cls:x.cls, desc:x.desc })) : [];
+  AIT.T = (tp && !tp.error && tp.data && tp.data.data && Array.isArray(tp.data.data.list)) ? tp.data.data : null;
+  AIT.tpl = AIT.T ? AIT.T.list : [];
   if(AIT.wid !== w.id) return;   // switched character while loading
   AIT.cur = (t && !t.error && t.data) ? t.data : null;
   AIT.req = (r && !r.error && r.data) ? r.data : null;
   const src = (fresh && !fresh.error && fresh.data) ? fresh.data : w;
   const g = (src.game && typeof src.game === 'object') ? src.game : {};
-  AIT.now = { height:src.height || '', weight:src.weight || '', style:g.style || '', wclass:g.wclass || '', traits:(g.traits && typeof g.traits === 'object') ? g.traits : {} };
+  AIT.now = { height:src.height || '', weight:src.weight || '', style:g.style || '', wclass:g.wclass || '',
+              traits:(g.traits && typeof g.traits === 'object') ? g.traits : {}, attrs:(g.attrs && typeof g.attrs === 'object') ? g.attrs : {} };
   aitDraw();
 }
+// one line: what it is | what it is now | what to change it to
+function aitLine(label, now, change, cls, extra){
+  return `<div class="aw-row${cls ? ' ' + cls : ''}"${extra || ''}><span class="aw-l">${label}</span><span class="aw-now">${now}</span><span class="aw-new">${change}</span></div>`;
+}
+function aitHead(){ return `<div class="aw-row aw-th"><span class="aw-l"></span><span class="aw-now">Now</span><span class="aw-new">Change to</span></div>`; }
 function aitDraw(){
   const host = $d('dh-char-ai'), w = CE_CUR;
   if(!host || !w || !AIT.now) return;
   const now = AIT.now, cur = AIT.cur && AIT.cur.ai ? AIT.cur.ai : {};
   const req = AIT.req, pend = req && req.status === 'pending';
-  const ns = (pend && req.new_stats) || {}, na = (pend && req.new_ai) || {};
-  // personality: what they asked for, else what's set now
-  const tStart = { _s:100 };
-  PM_TRAITS.forEach(([k]) => { if(ns.traits && ns.traits[k] != null) tStart[k] = ns.traits[k];
-    else if(now.traits[k] != null && now.traits[k] !== '') tStart[k] = trScale(now.traits, k); });
+  const ns = (pend && req.new_stats) || {}, na = (pend && req.new_ai) || {}, nattr = ns.attrs || {};
   const h = aitHeight(ns.height || now.height), lb = aitLbs(ns.weight || now.weight);
   const style = ns.style || now.style, wclass = ns.wclass || now.wclass;
   const opt = (list, v) => `<option value=""></option>` + list.map(x => `<option${x === v ? ' selected' : ''}>${E(x)}</option>`).join('');
+  const dash = '<span class="aw-none">Not set</span>';
+  // personality
+  const trRows = PM_TRAITS.map(([k, l, r], i) => {
+    const has = now.traits[k] != null && now.traits[k] !== '', nv = has ? trScale(now.traits, k) : null;
+    const v = ns.traits && ns.traits[k] != null ? Math.round(Number(ns.traits[k])) : (nv == null ? 0 : nv);
+    return aitLine(E(l) + ' / ' + E(r), nv == null ? dash : E(trWord(nv, l, r)),
+      `<div class="aw-tr"><input type="number" min="0" max="100" class="aw-num" value="${v < 0 ? -v : 0}" aria-label="${escAttr(l)}" oninput="aitTr(this,'l')"><span class="aw-w">${E(l)}</span>
+        <input type="range" min="-100" max="100" step="1" value="${v}" aria-label="${escAttr(l + ' or ' + r)}" oninput="aitTr(this,'s')">
+        <span class="aw-w">${E(r)}</span><input type="number" min="0" max="100" class="aw-num" value="${v > 0 ? v : 0}" aria-label="${escAttr(r)}" oninput="aitTr(this,'r')"></div>`,
+      'aw-t', ` data-k="${escAttr(k)}" data-cur="${nv == null ? '' : nv}" data-set="${ns.traits && ns.traits[k] != null ? 1 : 0}"`); }).join('');
+  // attributes
+  const nowA = AIT_ATTRS.map(a => now.attrs[a] != null && now.attrs[a] !== '' ? Math.round(Number(now.attrs[a])) : null);
+  const atRows = AIT_ATTRS.map((a, i) => { const c = nowA[i], v = nattr[a] != null ? Math.round(Number(nattr[a])) : c;
+    return aitLine(E(a), c == null ? dash : c, `<input type="number" class="aw-num aw-att" min="30" max="100" step="1" value="${v == null ? '' : v}" aria-label="${escAttr(a)}" oninput="aitChanged()"><span class="aw-d"></span>`,
+      'aw-a', ` data-k="${escAttr(a)}" data-i="${i}" data-cur="${c == null ? '' : c}"`); }).join('');
+  // AI tendencies
   const keys = AIT_KEYS.filter(k => cur[k] != null).concat(Object.keys(cur).filter(k => !AIT_KEYS.includes(k)));
-  const rows = keys.map(k => { const v = Math.max(0, Math.min(100, Math.round(Number(na[k] != null ? na[k] : cur[k]) || 0))), c = Math.round(Number(cur[k]) || 0), ch = v !== c;
-    return `<div class="ait-row${ch ? ' ch' : ''}" data-k="${escAttr(k)}" data-cur="${c}">
-      <span class="ait-l">${E(aitLabel(k))}</span>
-      <input type="range" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))}" oninput="aitSet(this)">
-      <input type="number" class="ait-n" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))} number" oninput="aitSet(this)">
-      <span class="ait-was">${ch ? 'now ' + c : ''}</span></div>`; }).join('');
+  const aiRows = keys.map(k => { const c = Math.round(Number(cur[k]) || 0), v = na[k] != null ? Math.round(Number(na[k])) : c;
+    return aitLine(E(aitLabel(k)), c, `<input type="range" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))}" oninput="aitAi(this)">
+      <input type="number" class="aw-num" min="0" max="100" step="1" value="${v}" aria-label="${escAttr(aitLabel(k))} number" oninput="aitAi(this)"><span class="aw-d"></span>`,
+      'aw-i', ` data-k="${escAttr(k)}" data-cur="${c}"`); }).join('');
   const box = pend
     ? `<div class="ait-box"><b>Your request is waiting for WCA.</b> You can still change anything here and send it again until WCA finishes it.</div>`
     : (req && req.status === 'rejected'
@@ -29645,32 +29700,37 @@ function aitDraw(){
     <div class="ce-kick"><i class="ti ti-chart-bar"></i> In-game stats</div><h3 class="ce-name">${E(w.name)}</h3>
     ${AIT.sheet ? `<div class="ait-box"><b>Full character sheet.</b> Every WCA character's full details and complete moveset, including yours. Find your character's tab along the bottom.
       <div class="ce-acts" style="margin-top:10px"><a class="hbtn primary" href="${escAttr(AIT.sheet)}" target="_blank" rel="noopener"><i class="ti ti-table"></i> <span class="hbtn-label">Open the character sheet</span></a></div></div>` : ''}
-    <p class="ce-p">These are set in the game by WCA. Change anything you want below and send it as a request. WCA sets it in the game first, then approves it, and it shows on your profile. Attributes are set by WCA only.</p>
-    ${box}
-    <div class="ait-sec">Personality</div>
-    ${pmTraitsHTML('aitp', tStart)}
-    <div class="ait-sec">Body and class</div>
-    <div class="ce-row">
-      <div><label class="ce-l">Height</label><div class="ait-pair">
-        <select id="ait-ft" class="ce-in" aria-label="Feet"><option value=""></option>${[4,5,6,7,8].map(n => `<option value="${n}"${h && h.ft === n ? ' selected' : ''}>${n} ft</option>`).join('')}</select>
-        <select id="ait-in" class="ce-in" aria-label="Inches"><option value=""></option>${[...Array(12).keys()].map(n => `<option value="${n}"${h && h.inch === n ? ' selected' : ''}>${n} in</option>`).join('')}</select></div></div>
-      <div><label class="ce-l" for="ait-lb">Weight <span class="ce-opt">(lbs)</span></label><input id="ait-lb" class="ce-in" type="number" min="50" max="700" step="1" value="${lb}"></div>
-    </div>
-    <div class="ce-row">
-      <div><label class="ce-l" for="ait-style">Wrestler class</label><select id="ait-style" class="ce-in">${opt(AIT_STYLES, style)}</select></div>
-      <div><label class="ce-l" for="ait-wc">Weight class</label><select id="ait-wc" class="ce-in">${opt(AIT_WCLASS, wclass)}</select></div>
-    </div>
-    ${AIT.tpl.length ? `<div class="ait-sec">Fighting style</div>
-    <p class="ce-p">Pick the style that fits ${E(w.name)} best. WCA uses it to set the attributes and AI tendencies in the game.</p>
-    <select id="ait-tpl" class="ce-in" aria-label="Fighting style" onchange="aitTplShow()">${aitTplOptions(ns.template || '')}</select>
-    <div id="ait-tpl-desc"></div>` : ''}
     ${AIT.styles ? `<div class="ait-box"><b>Fighting styles list.</b> Every style you can pick, what it fits and its numbers, all in one spreadsheet.
       <div class="ce-acts" style="margin-top:10px"><a class="hbtn" href="${escAttr(AIT.styles)}" target="_blank" rel="noopener"><i class="ti ti-list-details"></i> <span class="hbtn-label">See the fighting styles</span></a></div></div>` : ''}
+    <p class="ce-p">The Now column is what ${E(w.name)} has in the game. Change anything in the Change to column, then send it as a request. WCA sets it in the game first, then approves it, and it shows on your profile. Anything you change is highlighted.</p>
+    ${box}
+    ${AIT.tpl.length ? `<div class="ait-sec">Fighting style</div>
+    <p class="ce-p">Pick a style and a stage to see its numbers in the Change to column below. You can still change any number after.</p>
+    <div class="ce-row">
+      <div><label class="ce-l" for="ait-tpl">Style</label><select id="ait-tpl" class="ce-in" onchange="aitTplPick()">${aitTplOptions(ns.template || '')}</select></div>
+      <div><label class="ce-l" for="ait-stage">Stage</label><select id="ait-stage" class="ce-in" onchange="aitTplPick()">${AIT_STAGES.map(([k, l, o]) => `<option value="${k}"${(ns.stage || 'vet') === k ? ' selected' : ''}>${l} (about ${o} overall)</option>`).join('')}</select></div>
+    </div>
+    <div id="ait-tpl-desc"></div>` : ''}
+    <div class="ait-sum" id="ait-sum"></div>
+    <div class="ait-sec">Body and class</div>
+    ${aitHead()}
+    ${aitLine('Height', now.height ? E(now.height) : dash, `<div class="aw-pair">
+        <select id="ait-ft" class="ce-in" aria-label="Feet" onchange="aitChanged()"><option value=""></option>${[4,5,6,7,8].map(n => `<option value="${n}"${h && h.ft === n ? ' selected' : ''}>${n} ft</option>`).join('')}</select>
+        <select id="ait-in" class="ce-in" aria-label="Inches" onchange="aitChanged()"><option value=""></option>${[...Array(12).keys()].map(n => `<option value="${n}"${h && h.inch === n ? ' selected' : ''}>${n} in</option>`).join('')}</select></div>`, '', ' id="ait-r-h"')}
+    ${aitLine('Weight', now.weight ? E(now.weight) : dash, `<input id="ait-lb" class="ce-in aw-num" type="number" min="50" max="700" step="1" value="${lb}" oninput="aitChanged()"> <span class="aw-w">lbs</span>`, '', ' id="ait-r-w"')}
+    ${aitLine('Wrestler class', now.style ? E(now.style) : dash, `<select id="ait-style" class="ce-in" onchange="aitChanged()">${opt(AIT_STYLES, style)}</select>`, '', ' id="ait-r-s"')}
+    ${aitLine('Weight class', now.wclass ? E(now.wclass) : dash, `<select id="ait-wc" class="ce-in" onchange="aitWc()">${opt(AIT_WCLASS, wclass)}</select>`, '', ' id="ait-r-c"')}
+    <div class="ait-sec">Personality</div>
+    <p class="ce-p">Slide toward the side that fits, or type the number on that side. 0 on both sides is the middle.</p>
+    ${aitHead()}${trRows}
+    <div class="ait-sec">Attributes</div>
+    <p class="ce-p">From 30 to 100. Each weight class has its own max for some attributes. WCA's limit is ${AIT_MAX} overall, so a request over ${AIT_MAX} can't be sent.</p>
+    ${aitHead()}${atRows}
     <div class="ait-sec">AI tendencies</div>
     ${keys.length
-      ? `<p class="ce-p">How often the game has ${E(w.name)} go for each kind of move in a match. Higher means more often, from 0 to 100. Only you and WCA can see these.</p><div class="ait-list">${rows}</div>`
+      ? `<p class="ce-p">How often the game has ${E(w.name)} go for each kind of move in a match. Higher means more often, from 0 to 100. Only you and WCA can see these.</p>${aitHead()}${aiRows}`
       : `<p class="ce-p">WCA hasn't added ${E(w.name)}'s AI tendencies yet.</p>`}
-    <label class="ce-l" for="ait-note">Reason <span class="ce-opt">(optional)</span></label>
+    <label class="ce-l" for="ait-note" style="margin-top:18px">Reason <span class="ce-opt">(optional)</span></label>
     <textarea id="ait-note" class="ce-in" rows="3" maxlength="600" placeholder="For example: I'm a striker and submission specialist, I don't want dives.">${E(pend ? (req.note || '') : '')}</textarea>
     <div class="ce-acts">
       <button class="hbtn primary" id="ait-send" onclick="aitSend()"><i class="ti ti-send"></i> <span class="hbtn-label">${pend ? 'Update my request' : 'Send request'}</span></button>
@@ -29680,26 +29740,64 @@ function aitDraw(){
     </div>
   </div>`;
   aitTplShow();
+  aitChanged();
 }
-function aitSet(el){
-  const row = el.closest('.ait-row'); if(!row) return;
+// personality row: the slider and the two side boxes move together
+function aitTr(el, how){
+  const row = el.closest('.aw-row'); if(!row) return;
+  const [ln, rn] = row.querySelectorAll('.aw-num'), sl = row.querySelector('input[type=range]');
+  let v;
+  if(how === 's') v = Math.round(Number(sl.value) || 0);
+  else { const n = Math.max(0, Math.min(100, Math.round(Number(el.value) || 0))); v = how === 'l' ? -n : n; }
+  sl.value = v; if(how !== 'l') ln.value = v < 0 ? -v : 0; if(how !== 'r') rn.value = v > 0 ? v : 0;
+  row.dataset.set = '1';
+  aitChanged();
+}
+function aitAi(el){
+  const row = el.closest('.aw-row'); if(!row) return;
   let v = Math.round(Number(el.value)); if(isNaN(v)) return;
   v = Math.max(0, Math.min(100, v));
   row.querySelectorAll('input').forEach(i => { if(i !== el) i.value = v; });
-  if(el.type === 'number' && String(el.value) !== '' && Number(el.value) !== v) el.value = v;
-  const c = Number(row.dataset.cur), ch = v !== c;
-  row.classList.toggle('ch', ch);
-  row.querySelector('.ait-was').textContent = ch ? 'now ' + c : '';
+  aitChanged();
+}
+function aitWc(){ aitClampAttrs(); aitChanged(); }
+function aitClampAttrs(){
+  const caps = aitCaps(($d('ait-wc') || {}).value || (AIT.now || {}).wclass);
+  document.querySelectorAll('#ait-card .aw-a').forEach(r => { const i = +r.dataset.i, inp = r.querySelector('input'); inp.max = caps[i];
+    if(inp.value !== '' && Number(inp.value) > caps[i]) inp.value = caps[i]; });
+}
+// marks every changed line and updates the overall
+function aitChanged(){
+  const card = $d('ait-card'); if(!card) return;
+  const mark = (row, ch, d) => { row.classList.toggle('ch', !!ch); const s = row.querySelector('.aw-d'); if(s) s.textContent = d || ''; };
+  card.querySelectorAll('.aw-a').forEach(r => { const v = r.querySelector('input').value, c = r.dataset.cur, n = Math.round(Number(v)), d = n - Number(c);
+    const ch = v !== '' && String(n) !== c; mark(r, ch, ch && c !== '' ? (d > 0 ? '+' : '') + d : (ch ? 'new' : '')); });
+  card.querySelectorAll('.aw-i').forEach(r => { const v = Math.round(Number(r.querySelector('input').value)), c = Number(r.dataset.cur);
+    mark(r, v !== c, v !== c ? (v - c > 0 ? '+' : '') + (v - c) : ''); });
+  card.querySelectorAll('.aw-t').forEach(r => { const v = Math.round(Number(r.querySelector('input[type=range]').value));
+    mark(r, r.dataset.set === '1' && String(v) !== r.dataset.cur); });
+  const p = aitPicked(), now = AIT.now || {};
+  ['h', 'w', 's', 'c'].forEach((x, i) => { const r = $d('ait-r-' + x); if(r) r.classList.toggle('ch', [p.st.height, p.st.weight, p.st.style, p.st.wclass][i] != null); });
+  // overall: now and with the changes
+  const nowA = AIT_ATTRS.map(a => now.attrs[a]), newA = AIT_ATTRS.map(a => p.st.attrs && p.st.attrs[a] != null ? p.st.attrs[a] : now.attrs[a]);
+  const o1 = aitOvr(nowA), o2 = aitOvr(newA), sum = $d('ait-sum');
+  AIT.over = o2 != null && o2 > AIT_MAX;
+  if(sum) sum.innerHTML = `<span>Overall</span><b>${o1 == null ? '—' : o1}</b> → <b class="${AIT.over ? 'over' : 'new'}">${o2 == null ? '—' : o2}</b>` +
+    (AIT.over ? `<span class="aw-bad">Over WCA's limit of ${AIT_MAX}. Lower some attributes to send this.</span>` : (o2 == null ? `<span class="aw-w">Shows when all 24 attributes have a number.</span>` : ''));
 }
 // everything that differs from what's set now
 function aitPicked(){
   const now = AIT.now || {}, ai = {}, st = {};
-  document.querySelectorAll('#ait-card .ait-row').forEach(r => { const v = Math.round(Number(r.querySelector('input[type=range]').value));
+  document.querySelectorAll('#ait-card .aw-i').forEach(r => { const v = Math.round(Number(r.querySelector('input[type=range]').value));
     if(v !== Number(r.dataset.cur)) ai[r.dataset.k] = v; });
-  const tr = pmReadTraits('aitp'), tch = {};
-  PM_TRAITS.forEach(([k]) => { if(tr[k] == null) return; const was = (now.traits[k] != null && now.traits[k] !== '') ? trScale(now.traits, k) : null;
-    if(was === null || tr[k] !== was) tch[k] = tr[k]; });
+  const tch = {};
+  document.querySelectorAll('#ait-card .aw-t').forEach(r => { if(r.dataset.set !== '1') return; const v = Math.round(Number(r.querySelector('input[type=range]').value));
+    if(String(v) !== r.dataset.cur) tch[r.dataset.k] = v; });
   if(Object.keys(tch).length) st.traits = tch;
+  const at = {};
+  document.querySelectorAll('#ait-card .aw-a').forEach(r => { const v = r.querySelector('input').value; if(v === '') return;
+    const n = Math.round(Number(v)); if(String(n) !== r.dataset.cur) at[r.dataset.k] = n; });
+  if(Object.keys(at).length) st.attrs = at;
   const ft = ($d('ait-ft') || {}).value, inch = ($d('ait-in') || {}).value;
   if(ft !== '' && ft != null){ const hv = ft + "'" + (inch === '' ? 0 : inch) + '"'; const o = aitHeight(now.height);
     if(!o || o.ft !== +ft || o.inch !== +(inch || 0)) st.height = hv; }
@@ -29707,7 +29805,7 @@ function aitPicked(){
   const sty = ($d('ait-style') || {}).value, wc = ($d('ait-wc') || {}).value;
   if(sty && sty !== now.style) st.style = sty;
   if(wc && wc !== now.wclass) st.wclass = wc;
-  const tpl = ($d('ait-tpl') || {}).value; if(tpl) st.template = tpl;
+  const tpl = ($d('ait-tpl') || {}).value; if(tpl){ st.template = tpl; st.stage = ($d('ait-stage') || {}).value || 'vet'; }
   return { ai, st };
 }
 // styles grouped by class A to Z ("Any class" last), styles A to Z inside each group
@@ -29725,9 +29823,36 @@ function aitTplShow(){
   const t = AIT.tpl.find(x => x.name === sel.value);
   box.innerHTML = t ? `<div class="ait-box"><b>${E(t.name)}</b><br>${E(t.desc)}</div>` : '';
 }
+// the style's numbers for the stage, kept under the weight class max and landing on the stage's overall (same as the CAW Vault)
+function aitTplBuild(t, stage, wc){
+  const caps = aitCaps(wc), st = AIT_STAGES.find(s => s[0] === stage) || AIT_STAGES[2], target = st[2];
+  const vo = aitOvr(t.vet), k = (target - 30) / (vo - 30);
+  const base = t.vet.map(v => 30 + (v - 30) * k), v = base.map((x, i) => Math.max(30, Math.min(caps[i], Math.round(x))));
+  const order = AIT_ATTRS.map((a, i) => i).sort((a, b) => base[b] - base[a]), exact = vals => { let s = 30; vals.forEach((x, i) => { s += AIT_OVR_W[i] * (x - 30); }); return s; };
+  for(let p = 0; p < 100 && exact(v) < target - 0.3; p++){ let m = false; for(const i of order){ if(exact(v) >= target - 0.3) break; if(v[i] < caps[i]){ v[i]++; m = true; } } if(!m) break; }
+  const low = order.slice().reverse();
+  for(let p = 0; p < 100 && exact(v) > target + 0.4; p++){ let m = false; for(const i of low){ if(exact(v) <= target + 0.4) break; if(v[i] > 30){ v[i]--; m = true; } } if(!m) break; }
+  return v;
+}
+// picking a style (or stage) fills its numbers into the Change to column; the owner can still edit them
+function aitTplPick(){
+  aitTplShow();
+  const t = AIT.tpl.find(x => x.name === ($d('ait-tpl') || {}).value);
+  if(t){
+    const wc = ($d('ait-wc') || {}).value || (AIT.now || {}).wclass || 'Heavyweight';
+    const vals = aitTplBuild(t, ($d('ait-stage') || {}).value || 'vet', wc);
+    document.querySelectorAll('#ait-card .aw-a').forEach(r => { r.querySelector('input').value = vals[+r.dataset.i]; });
+    document.querySelectorAll('#ait-card .aw-i').forEach(r => { const i = AIT_KEYS.indexOf(r.dataset.k); if(i < 0 || t.ai[i] == null) return;
+      r.querySelectorAll('input').forEach(x => { x.value = t.ai[i]; }); });
+    const sty = $d('ait-style'); if(sty && AIT_STYLES.includes(t.cls)) sty.value = t.cls;
+  }
+  aitChanged();
+}
 function aitMsg(t, ok){ const m = $d('ait-msg'); if(m){ m.textContent = t || ''; m.className = 'ce-msg ' + (ok ? 'ok' : 'bad'); } }
 async function aitSend(){
   const w = CE_CUR; if(!w) return;
+  aitChanged();
+  if(AIT.over){ aitMsg(`The overall is over WCA's limit of ${AIT_MAX}. Lower some attributes first.`, false); return; }
   const { ai, st } = aitPicked();
   if(!Object.keys(ai).length && !Object.keys(st).length){ aitMsg('Change at least one thing first.', false); return; }
   const btn = $d('ait-send'); if(btn) btn.disabled = true;
@@ -29747,7 +29872,8 @@ async function aitCancel(btn){
   await aitRender();
   aitMsg('Your request was canceled.', true);
 }
-window.aitTplShow = aitTplShow; window.aitSet = aitSet; window.aitSend = aitSend; window.aitCancel = aitCancel; window.aitDraw = aitDraw;
+window.aitTplPick = aitTplPick; window.aitTplShow = aitTplShow; window.aitTr = aitTr; window.aitAi = aitAi; window.aitWc = aitWc; window.aitChanged = aitChanged;
+window.aitSend = aitSend; window.aitCancel = aitCancel; window.aitDraw = aitDraw;
 
 /* ---- tabs ---- */
 function dhShow(tab){
