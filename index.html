@@ -5513,6 +5513,10 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
     padding:7px 14px; transition:.15s;}
   .sl-cbtn:hover{border-color:var(--gold-dim); color:var(--gold);}
   .sl-cbtn i{font-size:17px;}
+  .sl-rpcnt{display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--font-display); font-size:14px; letter-spacing:.5px; color:var(--muted);
+    border:1px solid var(--line); border-radius:30px; padding:7px 14px;}
+  .sl-rpcnt i{font-size:17px;}
   /* archive detail: back + share on one row */
   .arch-topbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px;}
   .arch-share{margin-left:auto;}
@@ -5647,6 +5651,13 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   .sl-comment.sl-real{box-shadow:inset 3px 0 0 var(--gold); background:rgba(var(--gold-rgb),.05); padding-left:12px; border-radius:4px;}
   .sl-comment.sl-real .sl-cname{color:var(--gold2,#f6d579);}
   .sl-cas{font-family:var(--font-cond); font-size:14px; letter-spacing:.5px; color:var(--muted); text-transform:uppercase;}
+  .sl-comment.sl-charc{flex-direction:row; align-items:flex-start; gap:10px;}
+  .sl-charc-main{display:flex; flex-direction:column; gap:3px; min-width:0; flex:1;}
+  .sl-cav, .sl-cav-init{width:36px; height:36px; border-radius:50%; flex:0 0 36px; object-fit:cover; border:1px solid var(--gold-dim);}
+  .sl-cav-init{display:flex; align-items:center; justify-content:center; background:var(--panel2); color:var(--gold); font-family:var(--font-display); font-size:13px;}
+  .sl-charc .sl-rhandle{font-size:13.5px; color:var(--muted);}
+  .sl-cas-pick{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0; font-size:14px; color:var(--txt-2);}
+  .sl-cas-pick select{max-width:100%;}
   .sl-comment .sl-cwhen{font-family:var(--font-body); font-size:14px; color:var(--muted2);}
   .sl-comment .sl-creply-tag{font-family:var(--font-body); font-size:14px; color:var(--gold); opacity:.85;}
   .sl-comment .sl-cbody{font-family:var(--font-body); font-size:15px; line-height:1.55; color:var(--txt);
@@ -6077,6 +6088,13 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   /* Likes and dislikes on member posts */
   .wca-counts{margin-top:4px;}
   .wca-counts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .wca-counts-row.wca-counts-4{grid-template-columns:repeat(4,1fr);}
+  .wca-count-as{font-size:13px;color:var(--muted);}
+  .wca-eng-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;}
+  .wca-eng-lab{font-size:14px;color:var(--txt-2);}
+  .wca-eng-sizes{display:inline-flex;flex-wrap:wrap;gap:6px;}
+  .wca-eng-sizes .spc-mini.on{border-color:var(--gold);color:var(--gold);background:rgba(233,185,73,.12);}
+  @media(max-width:760px){ .wca-counts-row.wca-counts-4{grid-template-columns:1fr 1fr;} }
   .wca-count{display:flex;flex-direction:column;gap:6px;}
   .wca-count > span{font-family:var(--font-body);font-size:14.5px;color:var(--txt-2);}
   .wca-count > span i{color:var(--gold);}
@@ -18908,8 +18926,6 @@ function slRenderSocial(p){
     const who = (p.payload.promo_char && p.payload.promo_char.name) || author;
     return `<article class="slpost sl-social sl-repost">${slPin(p)}<div class="sl-repost-by"><i class="ti ti-repeat"></i> ${esc(who)} reposted</div>${slQuotedHTML(p.payload.repost_of)}${slEngageBar(p)}</article>`;
   }
-  const stats = p.payload || {};
-  const fake = !stats.fan && (!src || stats.likes || stats.replies || stats.reposts);   // a fan's own post shows only real counts
   const main = `
     <div class="sl-head">
       ${slSrcAvatar(p, author)}
@@ -18922,11 +18938,7 @@ function slRenderSocial(p){
     ${slMedia(p.body)}
     ${p.payload && p.payload.exchange && typeof exPostCard === 'function' ? exPostCard(p.payload.exchange) : ''}
     ${p.payload && p.payload.quote_of ? slQuotedHTML(p.payload.quote_of) : ''}
-    ${fake ? `<div class="sl-foot">
-      <span class="sl-stat heart"><i class="ti ti-heart-filled"></i> ${esc(stats.likes||'0')}</span>
-      <span class="sl-stat"><i class="ti ti-message-circle"></i> ${esc(stats.replies||'0')}</span>
-      <span class="sl-stat"><i class="ti ti-repeat"></i> ${esc(stats.reposts||'0')}</span>
-    </div>` : ''}`;
+`;
   let thread = '';
   const replies = (p.payload && Array.isArray(p.payload.thread)) ? p.payload.thread : [];
   const creplies = SL_CR[p.id] || [];
@@ -20156,6 +20168,7 @@ let SL_MYREACT = {};      // id -> 1 | -1 | undefined  (this user's own vote)
 let SL_COMMENTS = {};     // id -> [ {id, name, body, created_at, mine} ]  (loaded lazily)
 let SL_CCOUNT = {};       // id -> number of visible comments
 let SL_OPEN = {};         // id -> bool (comment thread expanded)
+let SL_RP = {};           // id -> number of real reposts/quotes of that post on the Feed
 
 // Load published storylines from Supabase, then their reaction tallies and
 // comment counts. Falls back to the in-code SL_SEED only if the table has no
@@ -20184,7 +20197,7 @@ async function loadStorylines(){
   SL_PAGE = 1;
   let rows = [];
   try{
-    const cols = 'id,kind,title,body,payload,story_date,pinned,is_published,seed_likes,seed_dislikes,submitted_by';
+    const cols = 'id,kind,title,body,payload,story_date,pinned,is_published,seed_likes,seed_dislikes,seed_replies,seed_reposts,submitted_by';
     let { data, error } = await sb.from('storylines').select(cols + ',event_id').eq('is_published', true);
     // event_id arrives with the Fan Reviews SQL; until then load without it
     if(error) ({ data, error } = await sb.from('storylines').select(cols).eq('is_published', true));
@@ -20211,7 +20224,9 @@ async function loadStorylines(){
 // Pull all real reactions + visible comment counts in a couple of queries,
 // then fold them into the per-post state maps.
 async function slLoadEngagement(){
-  SL_REACT = {}; SL_MYREACT = {}; SL_CCOUNT = {};
+  SL_REACT = {}; SL_MYREACT = {}; SL_CCOUNT = {}; SL_RP = {};
+  SL_ALL.forEach(p=>{ const pl = p.payload || {}; const of = pl.repost_of != null ? pl.repost_of : pl.quote_of;
+    if(of != null) SL_RP[of] = (SL_RP[of]||0) + 1; });
   const ids = SL_ALL.map(p=>p.id).filter(v=>v!=null);
   SL_ALL.forEach(p=>{ SL_REACT[p.id] = {likes:0, dislikes:0}; SL_CCOUNT[p.id]=0; });
   if(!ids.length) return;
@@ -20238,9 +20253,23 @@ async function slLoadEngagement(){
   await slLoadCharReplies(SL_ALL.filter(p => p.kind === 'social').map(p => p.id));
 }
 
-// Public-facing blended totals = admin seed + real votes.
+// Public-facing blended totals = made-up starting number + real activity.
 function slLikeTotal(p){ return (Number(p.seed_likes)||0) + (SL_REACT[p.id]?.likes||0); }
 function slDislikeTotal(p){ return (Number(p.seed_dislikes)||0) + (SL_REACT[p.id]?.dislikes||0); }
+// comments: starting number + real comments (members, characters, AI) + on social
+// posts the thread replies (written ones and the ones players add as characters)
+function slCommentTotal(p){
+  const id = p && p.id;
+  let n = (Number(p && p.seed_replies)||0) + (SL_CCOUNT[id]||0);
+  if(p && p.kind === 'social'){
+    n += (p.payload && Array.isArray(p.payload.thread)) ? p.payload.thread.length : 0;
+    n += (typeof SL_CR !== 'undefined' && SL_CR[id]) ? SL_CR[id].length : 0;
+  }
+  return n;
+}
+// reposts: starting number + real reposts and quotes of this post on the Feed
+function slRepostTotal(p){ return (Number(p && p.seed_reposts)||0) + (SL_RP[p && p.id]||0); }
+function slCommentLabel(p){ const n = slCommentTotal(p); return `<i class="ti ti-message-2"></i> ${wcaEngFmt(n)} ${n===1?'Comment':'Comments'}`; }
 
 // The engagement bar markup appended under every post type.
 function slEngageBar(p){
@@ -20263,14 +20292,13 @@ function slEngageBar(p){
     : '';
   return `<div class="sl-engage">
       <span class="sl-react${likeCls}" data-react="like" data-id="${p.id}" onclick="slVote(${p.id},1)">
-        <i class="ti ti-thumb-up"></i><span class="sl-cnt">${slLikeTotal(p).toLocaleString()}</span>
+        <i class="ti ti-thumb-up"></i><span class="sl-cnt">${wcaEngFmt(slLikeTotal(p))}</span>
       </span>
       <span class="sl-react${disCls}" data-react="dislike" data-id="${p.id}" onclick="slVote(${p.id},-1)">
-        <i class="ti ti-thumb-down"></i><span class="sl-cnt">${slDislikeTotal(p).toLocaleString()}</span>
+        <i class="ti ti-thumb-down"></i><span class="sl-cnt">${wcaEngFmt(slDislikeTotal(p))}</span>
       </span>
-      <span class="sl-cbtn" onclick="slToggleComments(${p.id})">
-        <i class="ti ti-message-2"></i> ${cc} ${cc===1?'Comment':'Comments'}
-      </span>
+      <span class="sl-cbtn" onclick="slToggleComments(${p.id})">${slCommentLabel(p)}</span>
+      <span class="sl-rpcnt" title="Reposts"><i class="ti ti-repeat"></i> ${wcaEngFmt(slRepostTotal(p))}</span>
       <span class="sl-sharebtn" onclick="slShare(${p.id})" title="Share this post">
         <i class="ti ti-share-3"></i> Share
       </span>
@@ -20879,8 +20907,8 @@ function slRefreshEngage(id){
   const mine = SL_MYREACT[id];
   like.classList.toggle('on-like', mine===1);
   dis.classList.toggle('on-dislike', mine===-1);
-  like.querySelector('.sl-cnt').textContent = slLikeTotal(post).toLocaleString();
-  dis.querySelector('.sl-cnt').textContent = slDislikeTotal(post).toLocaleString();
+  like.querySelector('.sl-cnt').textContent = wcaEngFmt(slLikeTotal(post));
+  dis.querySelector('.sl-cnt').textContent = wcaEngFmt(slDislikeTotal(post));
 }
 
 // ---- COMMENTS ----
@@ -21082,9 +21110,13 @@ function slFocusSharedPost(id, again){
 const SL_VERIFIED_SVG = `<svg class="sl-verified" viewBox="0 0 24 24" aria-label="Verified member" role="img"><title>Verified WCA member</title><path fill="currentColor" d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1L2.6 15.8l1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2z"/><path fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>`;
 async function slLoadComments(id){
   try{
-    const { data, error } = await sb.from('storyline_comments')
-      .select('id,user_id,is_fake,fake_name,body,created_at,parent_comment_id')
+    let { data, error } = await sb.from('storyline_comments')
+      .select('id,user_id,is_fake,fake_name,body,created_at,parent_comment_id,char_kind,char_id,char_name,char_handle')
       .eq('storyline_id', id).order('created_at', { ascending:true });
+    // before the character-comments SQL runs, load without those columns
+    if(error) ({ data, error } = await sb.from('storyline_comments')
+      .select('id,user_id,is_fake,fake_name,body,created_at,parent_comment_id')
+      .eq('storyline_id', id).order('created_at', { ascending:true }));
     if(error) throw error;
     // resolve display names: real = display_name||username from profiles; fake = fake_name
     const realIds = [...new Set((data||[]).filter(c=>!c.is_fake && c.user_id).map(c=>c.user_id))];
@@ -21109,9 +21141,11 @@ async function slLoadComments(id){
     SL_COMMENTS[id] = (data||[]).map(c=>({
       real: !c.is_fake && !!c.user_id,
       uid: (!c.is_fake && c.user_id) ? c.user_id : null,
-      character: (!c.is_fake && c.user_id) ? (charById[c.user_id]||'') : '',
+      character: (!c.is_fake && c.user_id && !c.char_name) ? (charById[c.user_id]||'') : '',
+      // written as one of their characters: that character's name, picture and check mark
+      asChar: (!c.is_fake && c.char_name) ? { kind:c.char_kind, id:Number(c.char_id), name:c.char_name, handle:c.char_handle || slHandleOf(c.char_name) } : null,
       id: c.id,
-      name: c.is_fake ? (c.fake_name||'Anonymous') : (nameById[c.user_id]||'Member'),
+      name: c.is_fake ? (c.fake_name||'Anonymous') : c.char_name ? c.char_name : (nameById[c.user_id]||'Member'),
       body: c.body,
       created_at: c.created_at,
       parentId: c.parent_comment_id || null,
@@ -21133,12 +21167,16 @@ function slCommentWhen(ts){
 async function slRenderComments(id){
   const box = document.getElementById('sl-comments-'+id);
   if(!box) return;
+  if(typeof IS_ADMIN !== 'undefined' && IS_ADMIN === true && !SL_ALL_WRESTLERS){
+    try{ const { data } = await sb.from('wrestlers').select('id,name').order('name'); SL_ALL_WRESTLERS = data || []; }catch(e){ SL_ALL_WRESTLERS = []; }
+  }
   if(!SL_COMMENTS[id]){ box.innerHTML = '<div class="sl-cempty">Loading comments…</div>'; await slLoadComments(id); }
   const list = SL_COMMENTS[id] || [];
   // composer (signed-in) or sign-in nudge
   const composer = CURRENT_USER
     ? `<div class="sl-cform" data-keep="comment:${Number(id)}">
          <textarea id="sl-cinput-${id}" placeholder="Add a comment… (or add a GIF)" maxlength="1000"></textarea>
+         ${slCommentAsHTML(id)}
          <div class="sl-crow">
            ${wcaActingAs('Commenting')}
            <span style="display:flex;gap:8px;align-items:center">
@@ -21163,6 +21201,27 @@ async function slRenderComments(id){
   const renderComment = (c, depth) => {
     const replyTag = (c.parentId && byId[c.parentId])
       ? `<span class="sl-creply-tag">↳ replying to ${esc(byId[c.parentId].name)}</span>` : '';
+    if(c.asChar){
+      const ch = c.asChar;
+      const av = ch.kind === 'promo' ? slPcAvatar(ch.id, ch.name, 'sl-cav') : slAvatar(ch.name, 'sl-cav');
+      const nm = ch.kind === 'wca' && typeof xlinkName === 'function' ? xlinkName(ch.name) : esc(ch.name);
+      let h = `<div class="sl-comment sl-real sl-charc"${depth?` style="margin-left:${Math.min(depth,4)*24}px"`:''}>
+        ${av}
+        <div class="sl-charc-main">
+          <div class="sl-cmeta">
+            <span class="sl-cname"${c.uid ? ` data-rwu="${escAttr(String(c.uid))}"` : ''}>${nm}${SL_CHECK}</span>
+            <span class="sl-rhandle">${esc(ch.handle)}</span>
+            ${replyTag}
+            <span class="sl-cwhen">${esc(slCommentWhen(c.created_at))}</span>
+            ${c.mine?`<button class="sl-cmine" onclick="slDeleteComment(${id},${c.id})">delete</button>`:''}
+          </div>
+          <div class="sl-cbody">${slFmt(c.body)}</div>
+          ${slMedia(c.body)}
+        </div>
+      </div>`;
+      childrenOf(c.id).forEach(child => { h += renderComment(child, depth+1); });
+      return h;
+    }
     let html = `<div class="sl-comment${c.real?' sl-real':''}"${depth?` style="margin-left:${Math.min(depth,4)*24}px"`:''}>
         <div class="sl-cmeta">
           <span class="sl-cname"${c.uid ? ` data-rwu="${escAttr(String(c.uid))}"` : ''}>${esc(c.name)}${c.real?SL_VERIFIED_SVG:''}</span>
@@ -21182,9 +21241,7 @@ async function slRenderComments(id){
     : '<div class="sl-cempty">No comments yet, be the first.</div>';
   box.innerHTML = composer + `<div class="sl-clist">${items}</div>`;
   // refresh the count label on the toggle button
-  const cbtn = box.previousElementSibling?.querySelector('.sl-cbtn');
-  const cc = SL_CCOUNT[id]||list.length;
-  if(cbtn) cbtn.innerHTML = `<i class="ti ti-message-2"></i> ${cc} ${cc===1?'Comment':'Comments'}`;
+  slRefreshCommentCount(id);
 }
 // ---- Public GIF picker (Tenor, via the swift-api function) ----
 function slToggleGifPicker(id){
@@ -21228,8 +21285,7 @@ async function slPickGif(id, url){
   // No text — post the GIF on its own.
   if(!CURRENT_USER){ wcaToast('Sign in to comment','Use Discord sign-in.',true); return; }
   try{
-    const { error } = await sb.from('storyline_comments')
-      .insert({ storyline_id:id, user_id:CURRENT_USER.id, is_fake:false, body:url });
+    const { error } = await slCommentInsert(id, url);
     if(error) throw error;
     SL_COMMENTS[id]=null;
     if(SL_CCOUNT[id]!=null) SL_CCOUNT[id]++;
@@ -21237,6 +21293,47 @@ async function slPickGif(id, url){
   }catch(e){ wcaToast('Could not post GIF','Try again.',true); }
 }
 
+/* ---- Comment as yourself or as one of your characters (Dec 2026) ----
+   Works on every post type. A character comment shows that character's
+   picture, name, handle and check mark, plus the player's own name style.
+   Saved through char_comment_save (SQL: WCA One engagement system), which
+   checks the player really plays that character (admin can use anyone). */
+var SL_CMT_AS = {};   // post id -> 'me' or index into slCommentChars()
+function slCommentChars(){
+  let list = slMyChars();
+  if(typeof IS_ADMIN !== 'undefined' && IS_ADMIN === true && Array.isArray(SL_ALL_WRESTLERS)){
+    const have = new Set(list.filter(c => c.kind === 'wca').map(c => c.id));
+    list = list.concat(SL_ALL_WRESTLERS.filter(w => !have.has(Number(w.id))).map(w => ({ kind:'wca', id:Number(w.id), name:w.name, any:true })));
+  }
+  return list;
+}
+function slCommentAsHTML(id){
+  const list = slCommentChars();
+  if(!CURRENT_USER || !list.length) return '';
+  let pick = SL_CMT_AS[id];
+  if(pick === undefined){   // start on whoever is picked in the Feed's "Posting as" box
+    pick = 'me';
+    try{ const a = typeof slxPostAs === 'function' ? slxPostAs() : null;
+      if(a && a.k === 'char' && a.w){ const i = list.findIndex(c => a.w.promo ? (c.kind === 'promo' && String(c.id) === String(a.w.roster_id)) : (c.kind === 'wca' && String(c.id) === String(a.w.id))); if(i >= 0) pick = String(i); } }catch(e){}
+    SL_CMT_AS[id] = pick;
+  }
+  const meName = (typeof MY_PROFILE !== 'undefined' && MY_PROFILE && (MY_PROFILE.display_name || MY_PROFILE.username)) || 'yourself';
+  return `<div class="sl-cas-pick"><b>Comment as</b>
+    <select id="sl-cas-pick-${Number(id)}" aria-label="Comment as" onchange="SL_CMT_AS[${Number(id)}]=this.value">
+      <option value="me"${pick === 'me' ? ' selected' : ''}>Yourself (${esc(meName)})</option>
+      ${list.map((c, i) => `<option value="${i}"${String(i) === String(pick) ? ' selected' : ''}>${esc(c.name)}${c.promo ? ' (' + esc(c.promo) + ')' : c.any ? ' (as admin)' : ''}</option>`).join('')}
+    </select></div>`;
+}
+async function slCommentInsert(id, body){
+  const pick = SL_CMT_AS[id];
+  const c = (pick !== undefined && pick !== 'me') ? slCommentChars()[Number(pick)] : null;
+  if(c){
+    const r = await sb.rpc('char_comment_save', { p_story:Number(id), p_kind:c.kind, p_char:c.id, p_body:body, p_handle:slHandleOf(c.name) });
+    if(r.error && /could not find the function|does not exist|PGRST202/i.test(r.error.message || '')) r.error = { message:'Comments as a character are not switched on yet.' };
+    return r;
+  }
+  return await sb.from('storyline_comments').insert({ storyline_id:id, user_id:CURRENT_USER.id, is_fake:false, body });
+}
 async function slPostComment(id){
   if(!CURRENT_USER){ wcaToast('Sign in to comment','Use Discord sign-in.',true); return; }
   const ta = document.getElementById('sl-cinput-'+id);
@@ -21245,8 +21342,7 @@ async function slPostComment(id){
   const btn = ta.parentNode.querySelector('.sl-cpost');
   if(btn){ btn.disabled=true; }
   try{
-    const { error } = await sb.from('storyline_comments')
-      .insert({ storyline_id:id, user_id:CURRENT_USER.id, is_fake:false, body });
+    const { error } = await slCommentInsert(id, body);
     if(error) throw error;
     ta.value='';
     wcaKeepDone('comment:' + Number(id));
@@ -21272,9 +21368,8 @@ async function slDeleteComment(id, commentId){
 function slRefreshCommentCount(id){
   const post = SL_ALL.find(p=>String(p.id)===String(id));
   const bar = document.querySelector(`#sl-comments-${id}`)?.previousElementSibling;
-  const cbtn = bar?.querySelector('.sl-cbtn');
-  const cc = SL_CCOUNT[id]||0;
-  if(cbtn) cbtn.innerHTML = `<i class="ti ti-message-2"></i> ${cc} ${cc===1?'Comment':'Comments'}`;
+  const cbtn = bar?.querySelector('.sl-cbtn') || document.querySelector(`#slpost-${id} .sl-cbtn`);
+  if(cbtn && post) cbtn.innerHTML = slCommentLabel(post);
 }
 
 /* ---------- SUPERSTAR PORTAL: owner composer (top of Storylines page) ----------
@@ -22096,48 +22191,87 @@ async function cpDeleteOutlet(id){
   cpOpen('press', {manage:true});
 }
 
-/* ----- Likes and dislikes a member sets on their own post (Oct 2026) -----
-   Shared by the Superstar Portal and the Promotion Portal / Press Pass forms.
-   These are the starting numbers on the Feed's thumbs up / thumbs down; real
-   reactions add on top. Saved with set_post_counts right after the post saves
-   (SUPABASE_UPDATE_member_counts.sql). */
-function wcaRandLikes(){
-  const r = Math.random();
-  const [lo, hi] = r < 0.7 ? [20, 600] : r < 0.95 ? [600, 5000] : [5000, 25000];
-  return Math.round(lo + Math.pow(Math.random(), 1.6) * (hi - lo));
+/* ===== ONE ENGAGEMENT SYSTEM (Dec 2026) =====
+   Every post shows one row: Likes, Dislikes, Comments, Reposts. Each starts
+   from a made-up number (seed_likes / seed_dislikes / seed_replies /
+   seed_reposts) and real activity adds on top. New posts fill in random
+   numbers the moment the form opens; the database also fills any post that
+   arrives with no likes (SQL: WCA One engagement system). Sizes are open to
+   everyone. Saved with set_post_counts right after the post saves. */
+const WCA_ENG_SIZES = { small:[1000,5000], medium:[1000,50000], big:[20000,150000], huge:[100000,1000000] };
+const WCA_ENG_SIZE_LABEL = { small:'Small', medium:'Medium', big:'Big', huge:'Huge' };
+const WCA_ENG_SIZE = {};   // form prefix -> picked size
+function wcaEngLikes(size){
+  const [lo, hi] = WCA_ENG_SIZES[size] || WCA_ENG_SIZES.medium;
+  return Math.min(1000000, Math.round(Math.exp(Math.log(lo) + Math.random() * (Math.log(hi) - Math.log(lo)))));
 }
-function wcaRandDislikes(likes){
-  const base = Number(likes) > 0 ? Number(likes) : wcaRandLikes();
-  return Math.max(0, Math.round(base * (0.01 + Math.random() * 0.24)));
+// dislikes: usually a smaller share of the likes, sometimes more than the likes
+function wcaEngDislikes(likes){
+  const l = Number(likes) > 0 ? Number(likes) : wcaEngLikes();
+  const share = Math.random() < 0.75 ? 0.02 + Math.random() * 0.33 : 0.35 + Math.random() * 1.05;
+  return Math.min(1000000, Math.max(0, Math.round(l * share)));
 }
-function wcaCountsHTML(px, likes, dislikes){
-  const v = n => (n === null || n === undefined || n === '') ? '' : Number(n) || 0;
-  return `<div class="wca-counts">
-    <label style="margin-top:0">Likes and dislikes <span style="text-transform:none">(the numbers your post starts with)</span></label>
-    <div class="wca-counts-row">
-      <div class="wca-count"><span><i class="ti ti-thumb-up"></i> Likes</span>
-        <input id="${px}_likes" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0" value="${v(likes)}">
-        <button type="button" class="spc-mini" onclick="wcaRollLikes('${px}')">🎲 Random likes</button></div>
-      <div class="wca-count"><span><i class="ti ti-thumb-down"></i> Dislikes</span>
-        <input id="${px}_dislikes" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0" value="${v(dislikes)}">
-        <button type="button" class="spc-mini" onclick="wcaRollDislikes('${px}')">🎲 Random dislikes</button></div>
+function wcaEngReplies(likes){ return Math.min(1000000, Math.max(1, Math.round((Number(likes) || 0) * (0.03 + Math.random() * 0.10)))); }
+function wcaEngReposts(likes){ return Math.min(1000000, Math.max(1, Math.round((Number(likes) || 0) * (0.06 + Math.random() * 0.22)))); }
+function wcaEngRoll(size){
+  const likes = wcaEngLikes(size);
+  return { likes, dislikes:wcaEngDislikes(likes), replies:wcaEngReplies(likes), reposts:wcaEngReposts(likes) };
+}
+// 4213 -> "4.2K", the way social apps show numbers
+function wcaEngFmt(n){
+  n = Math.max(0, Math.round(Number(n) || 0));
+  if(n >= 999500) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if(n >= 1e4) return Math.round(n / 1e3) + 'K';
+  if(n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+// the form block: four numbers, How big, and one Random button
+function wcaCountsHTML(px, row){
+  const has = row && typeof row === 'object';
+  const v = has ? { likes:Number(row.seed_likes) || 0, dislikes:Number(row.seed_dislikes) || 0, replies:Number(row.seed_replies) || 0, reposts:Number(row.seed_reposts) || 0 }
+                : wcaEngRoll(WCA_ENG_SIZE[px] || 'medium');
+  const size = WCA_ENG_SIZE[px] || 'medium';
+  const box = (k, icon, label) => `<div class="wca-count"><span><i class="ti ${icon}"></i> ${label}</span>
+        <input id="${px}_${k}" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0" value="${v[k]}" oninput="wcaEngShow('${px}')"><small class="wca-count-as" id="${px}_${k}_as">${wcaEngFmt(v[k])}</small></div>`;
+  return `<div class="wca-counts" data-eng="${px}">
+    <label style="margin-top:0">Likes, dislikes, comments and reposts <span style="text-transform:none">(the numbers your post starts with)</span></label>
+    <div class="wca-counts-row wca-counts-4">
+      ${box('likes', 'ti-thumb-up', 'Likes')}
+      ${box('dislikes', 'ti-thumb-down', 'Dislikes')}
+      ${box('replies', 'ti-message-2', 'Comments')}
+      ${box('reposts', 'ti-repeat', 'Reposts')}
     </div>
-    <div class="spc-note">Real likes and dislikes from other members add on top. On your post in the Feed, tap <b>Who reacted</b> to see exactly who they are.</div>
+    <div class="wca-eng-tools">
+      <span class="wca-eng-lab">How big</span>
+      <span class="wca-eng-sizes" role="radiogroup" aria-label="How big">${Object.keys(WCA_ENG_SIZES).map(k => `<button type="button" class="spc-mini${k === size ? ' on' : ''}" role="radio" aria-checked="${k === size}" data-size="${k}" onclick="wcaEngSize('${px}','${k}')">${WCA_ENG_SIZE_LABEL[k]}</button>`).join('')}</span>
+      <button type="button" class="spc-mini" onclick="wcaEngReroll('${px}')">🎲 Random</button>
+    </div>
+    <div class="spc-note">Random numbers are already filled in, so your post never starts at 0. Type your own or press Random for new ones. How big picks the range: Small is a quiet post, Huge is a major moment. Real likes, dislikes, comments and reposts from other members add on top. On your post in the Feed, tap <b>Who reacted</b> to see exactly who liked or disliked it.</div>
   </div>`;
 }
-function wcaRollLikes(px){ const el = document.getElementById(px+'_likes'); if(el) el.value = wcaRandLikes(); }
-function wcaRollDislikes(px){
-  const el = document.getElementById(px+'_dislikes'), l = document.getElementById(px+'_likes');
-  if(el) el.value = wcaRandDislikes(l ? l.value : 0);
+function wcaEngShow(px){
+  ['likes','dislikes','replies','reposts'].forEach(k => { const el = document.getElementById(px + '_' + k), as = document.getElementById(px + '_' + k + '_as'); if(el && as) as.textContent = wcaEngFmt(el.value); });
+}
+function wcaEngFill(px, v){
+  ['likes','dislikes','replies','reposts'].forEach(k => { const el = document.getElementById(px + '_' + k); if(el) el.value = v[k]; });
+  wcaEngShow(px);
+}
+function wcaEngReroll(px){ wcaEngFill(px, wcaEngRoll(WCA_ENG_SIZE[px] || 'medium')); }
+function wcaEngSize(px, k){
+  if(!WCA_ENG_SIZES[k]) return;
+  WCA_ENG_SIZE[px] = k;
+  document.querySelectorAll(`[data-eng="${px}"] .wca-eng-sizes [data-size]`).forEach(b => { const on = b.dataset.size === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  wcaEngReroll(px);
 }
 function wcaReadCounts(px){
   const n = id => { const el = document.getElementById(id); const x = Math.round(Number(el && el.value)); return isFinite(x) && x > 0 ? Math.min(x, 1000000) : 0; };
-  return { likes: n(px+'_likes'), dislikes: n(px+'_dislikes') };
+  return { likes:n(px + '_likes'), dislikes:n(px + '_dislikes'), replies:n(px + '_replies'), reposts:n(px + '_reposts') };
 }
 async function wcaSaveCounts(postId, counts, asUser){
   if(!postId || !counts) return null;
   try{
-    const { error } = await sb.rpc('set_post_counts', { p_id: Number(postId), p_likes: counts.likes, p_dislikes: counts.dislikes, p_as_user: asUser || null });
+    const { error } = await sb.rpc('set_post_counts', { p_id:Number(postId), p_likes:counts.likes, p_dislikes:counts.dislikes,
+      p_replies:counts.replies == null ? null : counts.replies, p_reposts:counts.reposts == null ? null : counts.reposts, p_as_user:asUser || null });
     return error || null;
   }catch(e){ return e; }
 }
@@ -22217,7 +22351,7 @@ function cpRenderComposer(){
           <div class="spc-photos" id="cpPhotoThumbs"></div>
         </div>
         <div class="spc-note">Paste a YouTube or Twitch link anywhere in your text and it plays right in the post.</div>
-        ${wcaCountsHTML('cp', editing ? CP_EDITING.seed_likes : '', editing ? CP_EDITING.seed_dislikes : '')}
+        ${wcaCountsHTML('cp', editing ? CP_EDITING : null)}
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px">
           <button class="spc-post-btn" id="cp_submit" onclick="cpSubmit()">${editing ? 'Save changes' : (cpFree() ? 'Post to the Feed' : 'Send for approval')}</button>
           ${inMp ? '' : `<button class="spc-ghost-btn" onclick="cpPreview()">Preview</button>`}
@@ -22433,7 +22567,7 @@ function cpPreview(silent){
     g = cpCollect();                  // live preview: show what's there so far
   }
   const cpc = wcaReadCounts('cp');
-  const fake = { id:0, kind:CP_KIND, title:g.title, body:g.body, pinned:false, seed_likes:cpc.likes, seed_dislikes:cpc.dislikes,
+  const fake = { id:0, kind:CP_KIND, title:g.title, body:g.body, pinned:false, seed_likes:cpc.likes, seed_dislikes:cpc.dislikes, seed_replies:cpc.replies, seed_reposts:cpc.reposts,
     story_date:(document.getElementById('cp_date')||{}).value || new Date().toISOString().slice(0,10),
     payload:Object.assign({}, g.payload, { source: cpSourceBlock() }) };
   const prep = slPreparePhotos(fake, slPhotosOf(fake));
@@ -22527,7 +22661,7 @@ async function cpLoadMine(){
   if(!frSignedIn()){ CP_MINE = []; cpRenderMine(); return; }
   try{
     const { data, error } = await sb.from('storylines')
-      .select('id,kind,title,body,payload,story_date,submission_status,review_note,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes')
+      .select('id,kind,title,body,payload,story_date,submission_status,review_note,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts')
       .eq('submitted_by', CURRENT_USER.id).in('submission_status', ['pending','rejected'])
       .order('created_at', {ascending:false});
     CP_MINE = (!error && data) ? data.filter(r=>slSrc(r)) : [];
@@ -22557,7 +22691,7 @@ function cpEditMine(id){
 // The Edit button on one of your live posts in the Feed.
 async function cpEditFromFeed(id){
   const { data, error } = await sb.from('storylines')
-    .select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,seed_likes,seed_dislikes')
+    .select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,seed_likes,seed_dislikes,seed_replies,seed_reposts')
     .eq('id', id).eq('submitted_by', CURRENT_USER.id).maybeSingle();
   if(error || !data){ wcaToast('Could not open that post', 'Please try again.', true); return; }
   mpEditFromFeed(data);
@@ -23143,7 +23277,7 @@ async function mpOpen(){
     if(sec && MP_SECTIONS.some(x => x && x[0] === sec)) PM.tab = sec;
     const post = (q.match(/(?:^|&)post=(\d+)/) || [])[1];
     if(post && !PM.pendingEdit){
-      const { data } = await sb.from('storylines').select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,seed_likes,seed_dislikes').eq('id', Number(post)).maybeSingle();
+      const { data } = await sb.from('storylines').select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,seed_likes,seed_dislikes,seed_replies,seed_reposts').eq('id', Number(post)).maybeSingle();
       if(data){ PM.pendingEdit = data; if(data.promotion_id != null) PM.curId = data.promotion_id; }
     }
   }catch(e){}
@@ -23914,7 +24048,7 @@ async function mpLoadPosts(){
   let rows = [];
   try{
     const { data, error } = await sb.from('storylines')
-      .select('id,kind,title,body,payload,story_date,submission_status,review_note,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes,is_published,submitted_by')
+      .select('id,kind,title,body,payload,story_date,submission_status,review_note,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts,is_published,submitted_by')
       .eq('submitted_by', CURRENT_USER.id).or(ors.join(',')).order('created_at', { ascending:false }).limit(300);
     if(error) throw error;
     rows = data || [];
@@ -24741,7 +24875,7 @@ async function mpBackup(){
     await Promise.all([mpRosterLoad(true), PM.posts.length ? null : (async () => {
       const outs = (CP_OUTLETS || []).map(o => Number(o.id));
       const ors = [`promotion_id.eq.${Number(p.id)}`]; if(outs.length) ors.push(`outlet_id.in.(${outs.join(',')})`);
-      const { data } = await sb.from('storylines').select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes')
+      const { data } = await sb.from('storylines').select('id,kind,title,body,payload,story_date,submission_status,promotion_id,outlet_id,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts')
         .eq('submitted_by', CURRENT_USER.id).or(ors.join(',')).order('created_at', { ascending:false }).limit(1000);
       PM.posts = data || [];
     })()]);
@@ -24916,10 +25050,10 @@ async function pmPageOpen(){
     if(p.owner_id) ors.push(`and(promotion_id.is.null,submitted_by.eq.${p.owner_id},wrestler_id.is.null${p.created_at ? `,created_at.gte.${new Date(p.created_at).toISOString()}` : ''})`);
     ors.push(`payload->promo_char->>promotion_id.eq.${Number(id)}`);   // their characters' posts
     ors.push(`payload->>home_promo.eq.${Number(id)}`);                  // posts set to this promotion in Admin > Feed
-    sr = await sb.from('storylines').select('id,kind,title,body,payload,story_date,created_at,seed_likes,seed_dislikes,promotion_id,outlet_id,submitted_by,wrestler_id')
+    sr = await sb.from('storylines').select('id,kind,title,body,payload,story_date,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts,promotion_id,outlet_id,submitted_by,wrestler_id')
       .or(ors.join(',')).eq('is_published', true).order('story_date', { ascending:false }).order('created_at', { ascending:false }).limit(120);
     if(sr && sr.error)   // fall back to the promotion's own posts rather than showing none
-      sr = await sb.from('storylines').select('id,kind,title,body,payload,story_date,created_at,seed_likes,seed_dislikes,promotion_id,outlet_id')
+      sr = await sb.from('storylines').select('id,kind,title,body,payload,story_date,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts,promotion_id,outlet_id')
         .eq('promotion_id', id).eq('is_published', true).order('story_date', { ascending:false }).order('created_at', { ascending:false }).limit(120);
   }
   // a post made as a WCA character belongs to the WCA Feed, not a promotion page
@@ -26490,7 +26624,7 @@ function spExpand(){
             <div class="spc-photos" id="spcPhotoThumbs"></div>
           </div>
           <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px">
-            ${wcaCountsHTML('spc', editing ? SP_EDITING.seed_likes : '', editing ? SP_EDITING.seed_dislikes : '')}
+            ${wcaCountsHTML('spc', editing ? SP_EDITING : null)}
           </div>
           <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:18px">
             <button class="spc-post-btn" onclick="spSubmitPost()">${editing?'Save changes':'Post'}</button>
@@ -26527,25 +26661,6 @@ function spSetKind(k){
 }
 
 /* ----- per-kind fields, mirroring the admin editor structure ----- */
-/* Believable social numbers: likes spread from hundreds to tens of thousands,
-   replies and reposts as a share of likes, written the way apps show them. */
-function wcaSocialNum(n){
-  if(n >= 1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,'')+'M';
-  if(n >= 1e4) return Math.round(n/1e3)+'K';
-  if(n >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
-  return String(n);
-}
-function wcaRandomSocialStats(){
-  const likes   = Math.round(Math.exp(Math.log(150) + Math.random()*(Math.log(48000)-Math.log(150))));
-  const replies = Math.max(1, Math.round(likes*(0.03 + Math.random()*0.10)));
-  const reposts = Math.max(1, Math.round(likes*(0.06 + Math.random()*0.22)));
-  return { likes:wcaSocialNum(likes), replies:wcaSocialNum(replies), reposts:wcaSocialNum(reposts) };
-}
-function spRandomStats(){
-  const r = wcaRandomSocialStats();
-  const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
-  set('spc_f_likes', r.likes); set('spc_f_replies', r.replies); set('spc_f_reposts', r.reposts);
-}
 function spRenderKindFields(){
   const host = document.getElementById('spcFields');
   if(!host) return;
@@ -26557,12 +26672,6 @@ function spRenderKindFields(){
       ${fmtToolbarHTML('spc_body')}
       <textarea id="spc_body" maxlength="2000" placeholder="What are they posting?"></textarea>
       <div class="spc-note">Select text, then tap a button to format it, bold, lists, quotes and more. Hit "Preview post" to see how it'll look.</div>
-      <div class="spc-row">
-        <div><label>Likes (flavor)</label><input id="spc_f_likes" placeholder="e.g. 4.2K"></div>
-        <div><label>Replies (flavor)</label><input id="spc_f_replies" placeholder="e.g. 318"></div>
-        <div><label>Reposts (flavor)</label><input id="spc_f_reposts" placeholder="e.g. 901"></div>
-      </div>
-      <button class="spc-mini" type="button" onclick="spRandomStats()" title="Fill Likes, Replies and Reposts with believable random numbers">🎲 Random likes, replies &amp; reposts</button>
       <label>Threaded replies <span style="text-transform:none">(optional, other wrestlers replying to you; your whole thread goes through approval together)</span></label>
       <div id="spc_replies"></div>
       <button class="spc-mini" onclick="spAddReplyRow()" style="margin-top:6px">+ Add reply</button>`;
@@ -26730,9 +26839,6 @@ function spGather(){
     if(!body) return { error:'Write your post first.' };
     payload.author = w.name;
     const h = (document.getElementById('spc_handle').value||'').trim(); if(h) payload.handle = h;
-    const fl = (document.getElementById('spc_f_likes').value||'').trim(); if(fl) payload.likes = fl;
-    const fr = (document.getElementById('spc_f_replies').value||'').trim(); if(fr) payload.replies = fr;
-    const fp = (document.getElementById('spc_f_reposts').value||'').trim(); if(fp) payload.reposts = fp;
     const thread = [];
     document.querySelectorAll('#spc_replies .spc-replyrow').forEach(row=>{
       const nm = row.querySelector('.spc-reply-name').value;
@@ -26778,7 +26884,7 @@ function spPreview(){
   const fake = {
     id: 0, kind: g.kind, title: g.title, body: g.body, payload: g.payload,
     story_date: (document.getElementById('spc_date')||{}).value || new Date().toISOString().slice(0,10),
-    pinned: false, is_published: true, seed_likes: wcaReadCounts('spc').likes, seed_dislikes: wcaReadCounts('spc').dislikes
+    pinned: false, is_published: true, seed_likes: wcaReadCounts('spc').likes, seed_dislikes: wcaReadCounts('spc').dislikes, seed_replies: wcaReadCounts('spc').replies, seed_reposts: wcaReadCounts('spc').reposts
   };
   const prep = slPreparePhotos(fake, slPhotosOf(fake));
   let html = slRenderPostInner(prep.post);
@@ -26833,9 +26939,6 @@ function spFillFromEditing(){
   if(r.kind==='social'){
     document.getElementById('spc_body').value = r.body || '';
     if(pl.handle) document.getElementById('spc_handle').value = pl.handle;
-    if(pl.likes) document.getElementById('spc_f_likes').value = pl.likes;
-    if(pl.replies) document.getElementById('spc_f_replies').value = pl.replies;
-    if(pl.reposts) document.getElementById('spc_f_reposts').value = pl.reposts;
     (Array.isArray(pl.thread)?pl.thread:[]).forEach(t=> spAddReplyRow(t.name, t.text));
   } else if(r.kind==='promo'){
     document.getElementById('spc_body').value = r.body || '';
@@ -26885,7 +26988,7 @@ async function spLoadMySubmissions(){
   const actingId = spActingUserId();
   if(!actingId){ SP_MY_SUBS = []; spRenderMySubs(); return; }
   const { data, error } = await sb.from('storylines')
-    .select('id,kind,title,body,payload,story_date,wrestler_id,submission_status,review_note,created_at,seed_likes,seed_dislikes,pinned')
+    .select('id,kind,title,body,payload,story_date,wrestler_id,submission_status,review_note,created_at,seed_likes,seed_dislikes,seed_replies,seed_reposts,pinned')
     .eq('submitted_by', actingId)
     .neq('kind', 'review')            // Fan Reviews go live right away, they never wait here
     .order('created_at',{ascending:false});
@@ -42160,18 +42263,18 @@ const FHBG = (function(){
   function msg(t, ok){ const m = $('slx-cmsg'); if(!m) return; m.className = 'slx-cmsg show ' + (ok ? 'ok' : 'bad'); m.textContent = t; }
   const errText = e => String((e && e.message) || e || 'That did not post. Try again.').replace(/^.*?ERROR:\s*/, '');
 
-  /* post one text as someone; extra = { likes, replies, reposts } for characters, promotions and publications
-     (a fan's own post keeps real counts only, so extra is ignored for 'me') */
+  /* post one text as someone; extra = { likes, dislikes, replies, reposts }, the starting numbers
+     (saved with set_post_counts after the post saves; with none, the database picks random ones) */
   async function send(cur, text, extra){
     let res, live = true;
     const stats = {};
-    if(extra && cur.k !== 'me') ['likes','replies','reposts'].forEach(k => { const v = String(extra[k] == null ? '' : extra[k]).trim(); if(v) stats[k] = v.slice(0, 12); });
+    let asUser = null;
     try{
       if(cur.k === 'me'){
         res = await sb.rpc('feed_fan_post', { p_text:text });
         if(res.error && /could not find the function|does not exist|PGRST202/i.test(res.error.message || '')) res.error = { message:'Fan posts are not switched on yet. (WCA: run SUPABASE_SETUP_fan_posts.sql.)' };
       } else if(cur.k === 'char'){
-        const w = cur.w, asUser = (isAdmin() && typeof VIEW_AS_ID !== 'undefined' && VIEW_AS_ID) ? VIEW_AS_ID : null;
+        const w = cur.w; asUser = (isAdmin() && typeof VIEW_AS_ID !== 'undefined' && VIEW_AS_ID) ? VIEW_AS_ID : null;
         const payload = Object.assign({ author:w.name }, stats);
         res = w.promo
           ? await sb.rpc('submit_char_post', { p_roster_id:Number(w.roster_id), p_kind:'social', p_title:null, p_body:text, p_payload:payload, p_story_date:today(), p_as_user:asUser })
@@ -42186,6 +42289,10 @@ const FHBG = (function(){
       }
     }catch(e){ res = { error:e }; }
     if(res.error) return { error:errText(res.error) };
+    const newId = Number(res.data && typeof res.data === 'object' ? (res.data.id || res.data.post_id) : res.data);
+    if(extra && newId > 0 && typeof wcaSaveCounts === 'function'){
+      const cErr = await wcaSaveCounts(newId, extra, asUser); if(cErr) console.warn('[counts]', cErr);
+    }
     if(live) try{ if(typeof loadStorylines === 'function') loadStorylines(); }catch(e){}
     return { live };
   }
@@ -46371,7 +46478,8 @@ function wcaBadgesHTML(name){
     .mp-pv-note{display:flex; gap:8px; align-items:flex-start; font-size:14px; line-height:1.45; color:var(--muted); margin:0 0 12px;}
     .mp-pv{pointer-events:none;}
     .mp-pv .slpost{margin:0 !important;}
-    .mp-pv .sl-engage, .mp-pv .sl-sharebtn, .mp-pv .sl-charbox{display:none !important;}
+    .mp-pv .sl-sharebtn, .mp-pv .sl-charbox, .mp-pv .sl-comments{display:none !important;}
+    .mp-pv .sl-engage{pointer-events:none;}
     .mp-card{border:1px solid var(--line); border-radius:12px; padding:14px; background:rgba(16,16,22,.9);}
     .mp-card .h{display:flex; align-items:center; gap:10px; margin-bottom:10px;} .mp-card .h b{font-weight:800;} .mp-card .h small{display:block; color:var(--muted); font-size:13px;}
     .mp-card .tx{font-size:17px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere;}
@@ -46629,7 +46737,8 @@ function wcaBadgesHTML(name){
   document.addEventListener('click', e => { if(tyOpen && !e.target.closest('#mnav-ftabs .ty')){ tyOpen = false; drawFTabs(); } });
 
   /* ── New post (the + button): who you post as, the words, made-up likes for characters, a preview, then post ── */
-  const P = { step:'write', text:'', stats:{ likes:'', replies:'', reposts:'' }, err:'', busy:false };
+  const P = { step:'write', text:'', counts:null, err:'', busy:false };
+  const mpCounts = () => { if(document.getElementById('mp_likes')) P.counts = wcaReadCounts('mp'); if(!P.counts) P.counts = wcaEngRoll(WCA_ENG_SIZE.mp || 'medium'); return P.counts; };
   const api = () => (window.SLX_POST && window.SLX_POST.api) || null;
   function drawPost(){
     const box = $('mnav-postbody'), foot = $('mnav-postfoot'), A = api(); if(!box) return;
@@ -46643,16 +46752,13 @@ function wcaBadgesHTML(name){
     const list = A.list(), cur = A.current(list); if(!cur) return;
     const fan = cur.k === 'me', mx = fan ? 1000 : 2000;
     if(P.step === 'write'){
+      const pc = mpCounts();
       box.innerHTML = `<div class="mp-lab">Posting as</div>
         <div class="mp-who" role="radiogroup" aria-label="Post as">${list.map((x, i) => `<button type="button" role="radio" aria-checked="${x === cur}" data-w="${i}" style="--c:${E(x.c)}"${x === cur ? ' class="on"' : ''}>${A.avatar(x)}<b>${E(x.name)}</b><small>${E(x.kind)}</small></button>`).join('')}</div>
         <p class="mp-as" style="--c:${E(cur.c)}">${A.asLine(cur)}</p>
         <textarea class="mp-text" id="mp-text" maxlength="${mx}" placeholder="What's happening in the WCA?" aria-label="Your post">${E(P.text)}</textarea>
         <div class="mp-count" id="mp-count"></div>
-        ${fan ? `<p class="mp-note"><i class="ti ti-info-circle"></i> A post as yourself shows its real likes and reposts. To add numbers, post as one of your characters.</p>`
-          : `<div class="mp-stats"><div class="top"><span class="mp-lab" style="margin:0">Likes and reposts</span><button type="button" class="mp-dice" id="mp-dice"><i class="ti ti-dice-5"></i> Random</button></div>
-            <div class="row"><label>Likes<input id="mp-likes" inputmode="text" maxlength="12" placeholder="e.g. 12.4K" value="${E(P.stats.likes)}"></label>
-            <label>Replies<input id="mp-replies" inputmode="text" maxlength="12" placeholder="e.g. 640" value="${E(P.stats.replies)}"></label>
-            <label>Reposts<input id="mp-reposts" inputmode="text" maxlength="12" placeholder="e.g. 2.1K" value="${E(P.stats.reposts)}"></label></div></div>`}
+        <div class="mp-stats">${wcaCountsHTML('mp', { seed_likes:pc.likes, seed_dislikes:pc.dislikes, seed_replies:pc.replies, seed_reposts:pc.reposts })}</div>
         ${P.err ? `<div class="mp-err">${E(P.err)}</div>` : ''}
         <button type="button" class="mp-more" id="mp-more">${A.moreLabel(cur)}</button>`;
       foot.innerHTML = `<button type="button" class="go" id="mp-next">Preview</button>`;
@@ -46660,23 +46766,21 @@ function wcaBadgesHTML(name){
       const count = () => { P.text = ta.value; $('mp-count').textContent = `${ta.value.length} / ${mx}`; $('mp-next').disabled = !ta.value.trim(); };
       ta.oninput = count; count();
       box.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const x = list[Number(b.dataset.w)]; if(x){ P.text = ta.value; A.setAs(x.k, x.id); P.err = ''; drawPost(); } });
-      ['likes','replies','reposts'].forEach(k => { const el = $('mp-' + k); if(el) el.oninput = () => { P.stats[k] = el.value; }; });
-      if($('mp-dice')) $('mp-dice').onclick = () => { try{ const r = wcaRandomSocialStats(); P.stats = { likes:r.likes, replies:r.replies, reposts:r.reposts }; }catch(e){}
-        ['likes','replies','reposts'].forEach(k => { const el = $('mp-' + k); if(el) el.value = P.stats[k]; }); };
       $('mp-more').onclick = () => { const t = ta.value; close(); setTimeout(() => A.more(t), 60); };
-      $('mp-next').onclick = () => { if(!ta.value.trim()) return; P.text = ta.value; P.err = ''; P.step = 'preview'; drawPost(); box.scrollTop = 0; };
+      $('mp-next').onclick = () => { if(!ta.value.trim()) return; P.text = ta.value; mpCounts(); P.err = ''; P.step = 'preview'; drawPost(); box.scrollTop = 0; };
     } else {
-      const stats = fan ? {} : Object.fromEntries(Object.entries(P.stats).filter(([, v]) => String(v).trim()));
+      const stats = P.counts || wcaEngRoll();
       let card = '';
       try{
         if(typeof slRenderSocial === 'function'){
           const d = new Date(), day = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
           card = slRenderSocial({ id:0, kind:'social', title:null, body:P.text.trim(), story_date:day, is_published:true,
-            payload:Object.assign({ author:cur.name }, fan ? { fan:true } : stats), wrestler_id: cur.k === 'char' && !(cur.w && cur.w.promo) ? parseInt(cur.w.id, 10) : null });
+            seed_likes:stats.likes, seed_dislikes:stats.dislikes, seed_replies:stats.replies, seed_reposts:stats.reposts,
+            payload:Object.assign({ author:cur.name }, fan ? { fan:true } : {}), wrestler_id: cur.k === 'char' && !(cur.w && cur.w.promo) ? parseInt(cur.w.id, 10) : null });
         }
       }catch(e){ card = ''; }
       if(!card) card = `<div class="mp-card"><div class="h">${A.avatar(cur)}<div><b>${E(cur.name)}</b><small>${E(cur.kind)} · just now</small></div></div><div class="tx">${E(P.text.trim())}</div>
-        ${fan ? '' : `<div class="ft"><span><i class="ti ti-heart-filled"></i>${E(stats.likes || '0')}</span><span><i class="ti ti-message-circle"></i>${E(stats.replies || '0')}</span><span><i class="ti ti-repeat"></i>${E(stats.reposts || '0')}</span></div>`}</div>`;
+        <div class="ft"><span><i class="ti ti-thumb-up"></i>${E(wcaEngFmt(stats.likes))}</span><span><i class="ti ti-thumb-down"></i>${E(wcaEngFmt(stats.dislikes))}</span><span><i class="ti ti-message-circle"></i>${E(wcaEngFmt(stats.replies))}</span><span><i class="ti ti-repeat"></i>${E(wcaEngFmt(stats.reposts))}</span></div></div>`;
       box.innerHTML = `<p class="mp-pv-note"><i class="ti ti-eye"></i><span>This is how your post will look in the Feed. If something looks off, go back and fix it before you post.</span></p>
         <div class="mp-pv">${card}</div>${P.err ? `<div class="mp-err" style="margin-top:12px">${E(P.err)}</div>` : ''}`;
       foot.innerHTML = `<button type="button" class="ghost" id="mp-back"><i class="ti ti-arrow-left"></i> Edit</button><button type="button" class="go" id="mp-send"${P.busy ? ' disabled' : ''}>${P.busy ? 'Posting…' : 'Post as ' + E(cur.name)}</button>`;
@@ -46686,7 +46790,7 @@ function wcaBadgesHTML(name){
         const r = await A.send(cur, P.text.trim(), stats);
         P.busy = false;
         if(r.error){ P.err = r.error; drawPost(); return; }
-        P.text = ''; P.stats = { likes:'', replies:'', reposts:'' }; P.step = 'write';
+        P.text = ''; P.counts = null; P.step = 'write';
         close();
         try{ wcaToast(r.live ? 'Posted!' : 'Sent to WCA', r.live ? `Live on the Feed as ${cur.name}.` : 'Your post shows up once it is approved.'); }catch(e){}
         window.scrollTo({ top:0, behavior:'smooth' });
