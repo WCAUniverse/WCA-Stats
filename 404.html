@@ -6088,13 +6088,13 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   /* Likes and dislikes on member posts */
   .wca-counts{margin-top:4px;}
   .wca-counts-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  .wca-counts-row.wca-counts-4{grid-template-columns:repeat(4,1fr);}
+  .wca-counts-row.wca-counts-3{grid-template-columns:repeat(3,1fr);}
   .wca-count-as{font-size:13px;color:var(--muted);}
   .wca-eng-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;}
   .wca-eng-lab{font-size:14px;color:var(--txt-2);}
   .wca-eng-sizes{display:inline-flex;flex-wrap:wrap;gap:6px;}
   .wca-eng-sizes .spc-mini.on{border-color:var(--gold);color:var(--gold);background:rgba(233,185,73,.12);}
-  @media(max-width:760px){ .wca-counts-row.wca-counts-4{grid-template-columns:1fr 1fr;} }
+  @media(max-width:520px){ .wca-counts-row.wca-counts-3{grid-template-columns:1fr;} }
   .wca-count{display:flex;flex-direction:column;gap:6px;}
   .wca-count > span{font-family:var(--font-body);font-size:14.5px;color:var(--txt-2);}
   .wca-count > span i{color:var(--gold);}
@@ -10350,6 +10350,7 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
       <div class="dh-tabs" id="dh-tabs" role="tablist">
         <button class="dh-tab on" type="button" role="tab" data-dtab="overview"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Overview</button>
         <button class="dh-tab" type="button" role="tab" data-dtab="character"><i class="ti ti-users" aria-hidden="true"></i>My Characters<span class="dh-tab-n"></span></button>
+        <button class="dh-tab" type="button" role="tab" data-dtab="follow"><i class="ti ti-heart" aria-hidden="true"></i>Following</button>
         <button class="dh-tab" type="button" role="tab" data-dtab="betting"><i class="ti ti-cash" aria-hidden="true"></i>Betting</button>
         <button class="dh-tab" type="button" role="tab" data-dtab="style"><i class="ti ti-award" aria-hidden="true"></i>Badges &amp; Style</button>
         <button class="dh-tab" type="button" role="tab" data-dtab="settings"><i class="ti ti-settings" aria-hidden="true"></i>Settings</button>
@@ -10369,6 +10370,11 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
             <div id="dh-bet-card"><div class="loading">Loading…</div></div>
           </div>
         </div>
+      </section>
+
+      <!-- FOLLOWING: characters and promotions this member follows, with Unfollow -->
+      <section class="dh-panel" id="dpanel-follow" role="tabpanel">
+        <div id="dh-follow"><div class="loading">Loading…</div></div>
       </section>
 
       <!-- MY CHARACTER — the fuller version -->
@@ -13831,6 +13837,7 @@ function openProfile(w){
         ${w.nickname?`<div class="pf-nick">"${esc(w.nickname)}"</div>`:''}
         <h2 class="pf-name">${esc(w.name)}</h2>
         <div class="pf-tags"><span class="gender-pill">${g}</span>${w.is_active?'':'<span class="gender-pill">Inactive</span>'}</div>
+        ${w.id!=null ? '<div class="cf-slot pf-follow" id="pf-cf"></div>' : ''}
         ${(w.performer||socialIcons(w.socials))?`<div class="pf-performer">${w.performer?`<span class="perf">${esc(w.performer)}</span>`:''}${socialIcons(w.socials)}</div>`:''}
         ${rankHTML(w.name)}
       </div>
@@ -13842,6 +13849,7 @@ function openProfile(w){
     <div id="pf-history"></div>`;
   document.getElementById('profile-modal').classList.add('open');
   if(typeof stxHydrate==='function') stxHydrate(document.getElementById('profile-body'));
+  if(w.id!=null && typeof wcaCharFollowPaint==='function') wcaCharFollowPaint(document.getElementById('pf-cf'), 'wca', w.id);
   renderWrestlerHistory(w.name, 'pf-history');
 }
 function closeProfile(){document.getElementById('profile-modal').classList.remove('open');}
@@ -14345,6 +14353,20 @@ function mdOf(m){
   let d = m && m.match_details;
   if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ d = null; } }
   return (d && typeof d === 'object') ? d : {};
+}
+// Who took the fall, only when it tells fans something new: part of the losing side (a triple threat,
+// a tag partner), not everyone, and not when an elimination list already shows it. Saved by admin
+// Show Results into match_details.fall.
+function mdFallNames(m, sides, winIdx){
+  const d = mdOf(m);
+  const fall = Array.isArray(d.fall) ? d.fall.map(x => String(x || '').trim()).filter(Boolean) : [];
+  if(!fall.length || winIdx == null || winIdx === '') return [];
+  winIdx = Number(winIdx);
+  if(Array.isArray(d.eliminations) && d.eliminations.some(e => e && e.out)) return [];
+  const losers = [];
+  (sides || []).forEach((sd, i) => { if(i !== winIdx) (sd && Array.isArray(sd.members) ? sd.members : []).forEach(x => { const n = String(x || '').trim(); if(n) losers.push(n); }); });
+  const f = fall.filter(n => losers.includes(n));
+  return f.length && f.length < losers.length ? f : [];
 }
 function mdIsElimMatch(m){
   const d = mdOf(m);
@@ -17773,10 +17795,13 @@ function archBoutHTML(m, isMain, status, winningSide){
   const stip = rulesTxt ? `<div class="rstip">${esc(rulesTxt)}</div>` : '';
   const voidLine = voided ? `<div class="rvoid">Match voided, all bets refunded</div>` : '';
   const winLbl = (!voided && winningSide!=null && sides[winningSide]) ? sideLabel(sides[winningSide]) : '';
+  const fallN = (!voided && winningSide!=null) ? mdFallNames(m, sides, winningSide) : [];
+  const howTxt = [(!voided && winningSide!=null && m.finish) ? 'Won by ' + esc(m.finish) : '', fallN.length ? fallN.map(esc).join(' &amp; ') + ' took the fall' : ''].filter(Boolean).join(' · ');
   return `<div class="rbout ${isMain?'main':''}">
     <div class="rbout-label">${esc(label)}</div>
     ${titleTag}${stip}${motnBadge('w', m.id)}
     <div class="rvs">${vs}</div>
+    ${howTxt ? `<div class="rstip">${howTxt}</div>` : ''}
     ${voidLine}
     ${mdElimHTML(m, winLbl)}
     ${ratingWidget(m.slot)}
@@ -20256,17 +20281,10 @@ async function slLoadEngagement(){
 // Public-facing blended totals = made-up starting number + real activity.
 function slLikeTotal(p){ return (Number(p.seed_likes)||0) + (SL_REACT[p.id]?.likes||0); }
 function slDislikeTotal(p){ return (Number(p.seed_dislikes)||0) + (SL_REACT[p.id]?.dislikes||0); }
-// comments: starting number + real comments (members, characters, AI) + on social
-// posts the thread replies (written ones and the ones players add as characters)
-function slCommentTotal(p){
-  const id = p && p.id;
-  let n = (Number(p && p.seed_replies)||0) + (SL_CCOUNT[id]||0);
-  if(p && p.kind === 'social'){
-    n += (p.payload && Array.isArray(p.payload.thread)) ? p.payload.thread.length : 0;
-    n += (typeof SL_CR !== 'undefined' && SL_CR[id]) ? SL_CR[id].length : 0;
-  }
-  return n;
-}
+// comments: ALWAYS the real number, never made up. Counts every comment in the
+// Comments section (members, characters, AI). Thread replies on social posts
+// are not comments and are not counted.
+function slCommentTotal(p){ return SL_CCOUNT[p && p.id] || 0; }
 // reposts: starting number + real reposts and quotes of this post on the Feed
 function slRepostTotal(p){ return (Number(p && p.seed_reposts)||0) + (SL_RP[p && p.id]||0); }
 function slCommentLabel(p){ const n = slCommentTotal(p); return `<i class="ti ti-message-2"></i> ${wcaEngFmt(n)} ${n===1?'Comment':'Comments'}`; }
@@ -22215,7 +22233,7 @@ function wcaEngReplies(likes){ return Math.min(1000000, Math.max(1, Math.round((
 function wcaEngReposts(likes){ return Math.min(1000000, Math.max(1, Math.round((Number(likes) || 0) * (0.06 + Math.random() * 0.22)))); }
 function wcaEngRoll(size){
   const likes = wcaEngLikes(size);
-  return { likes, dislikes:wcaEngDislikes(likes), replies:wcaEngReplies(likes), reposts:wcaEngReposts(likes) };
+  return { likes, dislikes:wcaEngDislikes(likes), replies:0, reposts:wcaEngReposts(likes) };   // comments are never made up
 }
 // 4213 -> "4.2K", the way social apps show numbers
 function wcaEngFmt(n){
@@ -22234,11 +22252,10 @@ function wcaCountsHTML(px, row){
   const box = (k, icon, label) => `<div class="wca-count"><span><i class="ti ${icon}"></i> ${label}</span>
         <input id="${px}_${k}" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0" value="${v[k]}" oninput="wcaEngShow('${px}')"><small class="wca-count-as" id="${px}_${k}_as">${wcaEngFmt(v[k])}</small></div>`;
   return `<div class="wca-counts" data-eng="${px}">
-    <label style="margin-top:0">Likes, dislikes, comments and reposts <span style="text-transform:none">(the numbers your post starts with)</span></label>
-    <div class="wca-counts-row wca-counts-4">
+    <label style="margin-top:0">Likes, dislikes and reposts <span style="text-transform:none">(the numbers your post starts with)</span></label>
+    <div class="wca-counts-row wca-counts-3">
       ${box('likes', 'ti-thumb-up', 'Likes')}
       ${box('dislikes', 'ti-thumb-down', 'Dislikes')}
-      ${box('replies', 'ti-message-2', 'Comments')}
       ${box('reposts', 'ti-repeat', 'Reposts')}
     </div>
     <div class="wca-eng-tools">
@@ -22246,11 +22263,11 @@ function wcaCountsHTML(px, row){
       <span class="wca-eng-sizes" role="radiogroup" aria-label="How big">${Object.keys(WCA_ENG_SIZES).map(k => `<button type="button" class="spc-mini${k === size ? ' on' : ''}" role="radio" aria-checked="${k === size}" data-size="${k}" onclick="wcaEngSize('${px}','${k}')">${WCA_ENG_SIZE_LABEL[k]}</button>`).join('')}</span>
       <button type="button" class="spc-mini" onclick="wcaEngReroll('${px}')">🎲 Random</button>
     </div>
-    <div class="spc-note">Random numbers are already filled in, so your post never starts at 0. Type your own or press Random for new ones. How big picks the range: Small is a quiet post, Huge is a major moment. Real likes, dislikes, comments and reposts from other members add on top. On your post in the Feed, tap <b>Who reacted</b> to see exactly who liked or disliked it.</div>
+    <div class="spc-note">Random numbers are already filled in, so your post never starts at 0. Type your own or press Random for new ones. How big picks the range: Small is a quiet post, Huge is a major moment. Real likes, dislikes and reposts from other members add on top. Comments always show the real number. On your post in the Feed, tap <b>Who reacted</b> to see exactly who liked or disliked it.</div>
   </div>`;
 }
 function wcaEngShow(px){
-  ['likes','dislikes','replies','reposts'].forEach(k => { const el = document.getElementById(px + '_' + k), as = document.getElementById(px + '_' + k + '_as'); if(el && as) as.textContent = wcaEngFmt(el.value); });
+  ['likes','dislikes','reposts'].forEach(k => { const el = document.getElementById(px + '_' + k), as = document.getElementById(px + '_' + k + '_as'); if(el && as) as.textContent = wcaEngFmt(el.value); });
 }
 function wcaEngFill(px, v){
   ['likes','dislikes','replies','reposts'].forEach(k => { const el = document.getElementById(px + '_' + k); if(el) el.value = v[k]; });
@@ -22265,7 +22282,7 @@ function wcaEngSize(px, k){
 }
 function wcaReadCounts(px){
   const n = id => { const el = document.getElementById(id); const x = Math.round(Number(el && el.value)); return isFinite(x) && x > 0 ? Math.min(x, 1000000) : 0; };
-  return { likes:n(px + '_likes'), dislikes:n(px + '_dislikes'), replies:n(px + '_replies'), reposts:n(px + '_reposts') };
+  return { likes:n(px + '_likes'), dislikes:n(px + '_dislikes'), replies:0, reposts:n(px + '_reposts') };
 }
 async function wcaSaveCounts(postId, counts, asUser){
   if(!postId || !counts) return null;
@@ -27687,6 +27704,7 @@ const NP_CATS = [
   { key:'bets',  icon:'ti-cash',           label:'Betting opens and showtime reminders' },
   { key:'live',  icon:'ti-broadcast',      label:'Shows going live' },
   { key:'follow', icon:'ti-heart',         label:'Promotions you follow: shows, betting and results', signedIn:true },
+  { key:'chars', icon:'ti-star',           label:'Characters you follow or play get booked on a show', signedIn:true },
   { key:'mine',  icon:'ti-user-check',     label:'Updates on your posts and applications', signedIn:true },
   { key:'admin', icon:'ti-inbox',          label:'Waiting for you (admin)', admin:true },
   { key:'news',  icon:'ti-speakerphone',   label:'Announcements from WCA' },
@@ -28019,6 +28037,110 @@ if('serviceWorker' in navigator){
 })();
 </script>
 <!-- ===== END NOTIFICATIONS ===== -->
+<!-- ===== CHARACTER FOLLOWS (Dec 2026) =====
+     Follow any character (WCA or a promotion's roster) and get an alert each time they are
+     booked on an upcoming show. People who play a character hear about it without following.
+     Follow button: Roster profile and the classic profile card. Manage: Dashboard, Following.
+     Needs the SQL "WCA Character Follows" (character_follows, char_follow, char_follow_info,
+     my_follows and the booking triggers). Without it the button stays hidden. -->
+<style>
+  .cf-slot:empty{display:none;}
+  .cf-btn{display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:8px; cursor:pointer;
+    background:transparent; border:1px solid var(--line); color:var(--txt); font:700 15px/1.2 var(--font-body);
+    transition:border-color .15s, background .15s;}
+  .cf-btn:hover{border-color:var(--gold);}
+  .cf-btn.on{border-color:var(--gold); background:rgba(var(--gold-rgb),.14); color:var(--gold);}
+  .cf-btn[disabled]{opacity:.6; cursor:default;}
+  .cf-own{display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border-radius:8px;
+    border:1px solid rgba(var(--gold-rgb),.4); color:var(--gold); font:600 14.5px/1.35 var(--font-body);}
+  .pf-follow{margin-top:10px;}
+  .cf-intro{font-family:var(--font-body); font-size:15px; line-height:1.6; color:var(--txt-2); margin:0 0 16px;}
+  .cf-h{font-family:var(--font-display); font-size:22px; letter-spacing:1px; color:#fff; margin:22px 0 6px;}
+  .cf-h:first-child{margin-top:0;}
+  .cf-grp{margin:14px 0 4px;}
+  .cf-grp-h{font-family:var(--font-cond); font-size:16px; letter-spacing:2px; text-transform:uppercase; color:var(--c, var(--gold));
+    border-bottom:1px solid var(--line); padding-bottom:6px; margin-bottom:4px;}
+  .cf-row{display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.05);}
+  .cf-row:last-child{border-bottom:0;}
+  .cf-face{flex:0 0 40px; height:40px; border-radius:50%; overflow:hidden; background:rgba(var(--gold-rgb),.12); color:var(--gold);
+    display:flex; align-items:center; justify-content:center; font:700 15px var(--font-body);}
+  .cf-face img{width:100%; height:100%; object-fit:cover;}
+  .cf-name{flex:1; min-width:0; font-family:var(--font-body); font-weight:700; font-size:16px; color:#fff; text-decoration:none; cursor:pointer;}
+  .cf-name:hover{color:var(--gold);}
+  .cf-tag{font-family:var(--font-body); font-size:14px; color:var(--muted); font-weight:400; margin-left:6px;}
+  .cf-empty{font-family:var(--font-body); font-size:15px; line-height:1.6; color:var(--muted); padding:6px 0;}
+  .cf-acts{display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;}
+</style>
+<script>
+function cfSignedIn(){ return typeof CURRENT_USER !== 'undefined' && !!CURRENT_USER; }
+// the Follow button (or "your character" note) for one character
+async function wcaCharFollowPaint(slot, kind, id){
+  if(!slot || id == null || typeof sb === 'undefined' || !sb) return;
+  let info = null;
+  try{ const r = await sb.rpc('char_follow_info', { p_kind:kind, p_char:Number(id) }); if(!r.error) info = r.data; }catch(e){}
+  if(!info){ slot.innerHTML = ''; return; }   // SQL not run yet: no button
+  if(info.is_owner){ slot.innerHTML = '<span class="cf-own"><i class="ti ti-bell-ringing" aria-hidden="true"></i> Your character. You hear when they are booked.</span>'; return; }
+  const on = !!info.following;
+  slot.innerHTML = `<button type="button" class="cf-btn${on ? ' on' : ''}" aria-pressed="${on}" onclick="wcaCharFollow(this,'${kind === 'promo' ? 'promo' : 'wca'}',${Number(id)},${!on})">
+    <i class="ti ${on ? 'ti-check' : 'ti-plus'}" aria-hidden="true"></i> ${on ? 'Following' : 'Follow'}</button>`;
+}
+async function wcaCharFollow(btn, kind, id, on){
+  if(!cfSignedIn()){ if(typeof frSignIn === 'function') frSignIn(); return; }
+  if(btn) btn.disabled = true;
+  const { error } = await sb.rpc('char_follow', { p_kind:kind, p_char:Number(id), p_on:!!on });
+  if(error){ if(btn) btn.disabled = false; wcaToast('Could not follow', error.message || 'Please try again.', true); return; }
+  if(on) wcaToast('Following', 'You get an alert each time they are booked on an upcoming show. Manage it under Dashboard, Following.');
+  if(btn && btn.parentNode) await wcaCharFollowPaint(btn.parentNode, kind, id);
+}
+
+/* Dashboard, Following: characters grouped by promotion (WCA first, then A to Z), names A to Z */
+async function dhFollowRender(){
+  const box = document.getElementById('dh-follow'); if(!box) return;
+  if(!cfSignedIn()){ box.innerHTML = '<div class="cf-empty">Sign in to follow characters and promotions.</div>'; return; }
+  let data = null, err = null;
+  try{ const r = await sb.rpc('my_follows'); data = r.data; err = r.error; }catch(e){ err = e; }
+  if(err || !data){ box.innerHTML = '<div class="cf-empty">Following is not switched on yet. Check back soon.</div>'; return; }
+  const chars = Array.isArray(data.chars) ? data.chars : [], promos = Array.isArray(data.promos) ? data.promos : [];
+  const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity:'base' });
+  const groups = {};
+  chars.forEach(c => { const k = c.kind === 'wca' ? 'wca' : 'p' + c.promotion_id;
+    (groups[k] = groups[k] || { label:c.kind === 'wca' ? 'WCA' : (c.promotion || 'Promotion'), color:c.kind === 'wca' ? '' : (c.color || ''), wca:c.kind === 'wca', list:[] }).list.push(c); });
+  const order = Object.values(groups).sort((a, b) => (b.wca - a.wca) || a.label.localeCompare(b.label, undefined, { sensitivity:'base' }));
+  const face = c => { const ini = String(c.name || '?').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase();
+    return `<span class="cf-face">${c.img ? `<img src="${escAttr(c.img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}${c.img ? '' : esc(ini)}</span>`; };
+  const charRow = c => `<div class="cf-row">${face(c)}
+      <a class="cf-name" href="${escAttr(cfCharHref(c))}" onclick="return wcaNotifGo(this.getAttribute('href'))">${esc(c.name || 'Character')}</a>
+      <button type="button" class="cf-btn on" onclick="dhUnfollowChar(this,'${c.kind === 'promo' ? 'promo' : 'wca'}',${Number(c.id)},'${jsAttr(c.name || '')}')"><i class="ti ti-x" aria-hidden="true"></i> Unfollow</button></div>`;
+  const promoRow = p => `<div class="cf-row"><span class="cf-face">${p.logo ? `<img src="${escAttr(p.logo)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(p.name || '?').slice(0, 2).toUpperCase())}</span>
+      <a class="cf-name" href="${escAttr(wcaHref('promotion', 'id=' + Number(p.id)))}" onclick="return wcaNotifGo(this.getAttribute('href'))">${esc(p.name || 'Promotion')}</a>
+      <button type="button" class="cf-btn on" onclick="dhUnfollowPromo(this,${Number(p.id)},'${jsAttr(p.name || '')}')"><i class="ti ti-x" aria-hidden="true"></i> Unfollow</button></div>`;
+  box.innerHTML = `<div class="cf-h">Characters</div>
+    <p class="cf-intro">You get an alert each time one of them is booked on an upcoming show, for WCA and every promotion. Characters you play always send you one, so they are not listed here. Follow someone from their profile on the Roster.</p>
+    ${order.length ? order.map(g => `<div class="cf-grp"><div class="cf-grp-h"${g.color ? ` style="--c:${escAttr(g.color)}"` : ''}>${esc(g.label)} <span class="cf-tag">${g.list.length}</span></div>${g.list.slice().sort(byName).map(charRow).join('')}</div>`).join('')
+      : '<div class="cf-empty">You are not following any characters yet.</div>'}
+    <div class="cf-h">Promotions</div>
+    <p class="cf-intro">Their new shows, betting, live alerts and results.</p>
+    ${promos.length ? promos.slice().sort(byName).map(promoRow).join('') : '<div class="cf-empty">You are not following any promotions yet.</div>'}
+    <div class="cf-acts"><button type="button" class="cf-btn" onclick="goPage('notifications')"><i class="ti ti-settings" aria-hidden="true"></i> Edit notifications</button></div>`;
+}
+function cfCharHref(c){ return wcaHref('roster', c.kind === 'wca' ? 'w=' + encodeURIComponent(c.name || '') : 'pc=' + Number(c.id)); }
+async function dhUnfollowChar(btn, kind, id, name){
+  if(btn) btn.disabled = true;
+  const { error } = await sb.rpc('char_follow', { p_kind:kind, p_char:Number(id), p_on:false });
+  if(error){ if(btn) btn.disabled = false; wcaToast('Could not unfollow', error.message || 'Please try again.', true); return; }
+  wcaToast('Unfollowed ' + (name || 'them'), 'No more booking alerts for them.');
+  dhFollowRender();
+}
+async function dhUnfollowPromo(btn, pid, name){
+  if(btn) btn.disabled = true;
+  const { error } = await sb.rpc('promo_follow', { p_promotion:Number(pid), p_on:false });
+  if(error){ if(btn) btn.disabled = false; wcaToast('Could not unfollow', error.message || 'Please try again.', true); return; }
+  try{ if(typeof PE !== 'undefined' && PE.follows) PE.follows.delete(Number(pid)); if(typeof pePaintFeedChip === 'function') pePaintFeedChip(); }catch(e){}
+  wcaToast('Unfollowed ' + (name || 'the promotion'), 'Their alerts and Feed posts stop showing under Following.');
+  dhFollowRender();
+}
+</script>
+<!-- ===== END CHARACTER FOLLOWS ===== -->
 <!-- ===== SPONSORS & PARTNERS (public page) =====
      Reads sponsor_sections + sponsors from Supabase and renders one
      grid of clickable logo tiles per section. Rows marked active=false
@@ -29983,11 +30105,12 @@ function dhShow(tab){
   DH_TAB = tab;
   document.querySelectorAll('#dh-tabs .dh-tab').forEach(b=>
     b.classList.toggle('on', b.dataset.dtab === tab));
-  ['overview','character','betting','style','settings'].forEach(t=>{
+  ['overview','character','follow','betting','style','settings'].forEach(t=>{
     const p = $d('dpanel-'+t);
     if(p) p.classList.toggle('on', t === tab);
   });
   if(tab === 'character') mcRender();
+  if(tab === 'follow' && typeof dhFollowRender === 'function') dhFollowRender();
   if(tab === 'betting'){ renderDashYou(); renderDashBets(); }
   if(tab === 'style' && typeof rwDashDraw === 'function') rwDashDraw();
   if(tab === 'settings' && typeof renderAccountPage === 'function'){
@@ -30519,6 +30642,8 @@ function tlBoutHTML(m, winIdx){
          + ` <span class="j">defeated</span> <span class="l">${E(losers.join(' & ')) || ''}</span>`
          + (m.finish ? ` <span class="j">via</span> <span class="via">${E(m.finish)}</span>` : '')
          + (champ && winIdx != null ? ` <span class="j">to win the title</span>` : '');
+    const fallN = mdFallNames(m, sides, winIdx);
+    if(fallN.length) bout += ` <span class="j">(${E(fallN.join(' & '))} took the fall)</span>`;
   }
 
   return `<div class="tl-match${champ?' title':''}">
@@ -44250,6 +44375,7 @@ window.WU = (function(){
         <button type="button" class="wu-btn" data-back style="margin-bottom:10px"><i class="ti ti-arrow-left"></i> Back</button>
         <div class="wu-shot">${pic(p)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <span class="cf-slot" data-cf></span>
           <button type="button" class="wu-btn" data-rel><i class="ti ti-affiliate"></i> Relationships</button>
           ${p.kind === 'wca' ? '<button type="button" class="wu-btn" data-old title="The previous profile card, with every tool it had">Classic profile</button>' : '<button type="button" class="wu-btn" data-promo>Promotion page</button>'}
           ${p.kind === 'wca' && typeof window.muSongFor === 'function' && window.muSongFor(p.name) ? '<button type="button" class="mu-pt" data-theme style="margin:0"><i class="ti ti-player-play-filled"></i> Play Theme</button>' : ''}
@@ -44264,6 +44390,7 @@ window.WU = (function(){
     el.scrollTop = 0;
     el.querySelector('[data-back]').onclick = profBack;
     { const tb = el.querySelector('[data-theme]'); if(tb) tb.onclick = () => { try{ window.muPlayFor(p.name); }catch(e){} }; }
+    if(typeof wcaCharFollowPaint === 'function') wcaCharFollowPaint(el.querySelector('[data-cf]'), p.kind, p.id);
     el.querySelector('[data-rel]').onclick = () => { REL_SCOPE = p.promo.id === 'wca' ? null : p.promo.id; REL_FOCUS = p.key; goMode('rel'); };
     const old = el.querySelector('[data-old]'); if(old) old.onclick = () => { const w = typeof wrestlerByName === 'function' ? wrestlerByName(p.name) : null; if(w && typeof window.openProfile === 'function') window.openProfile(w); };
     const pp = el.querySelector('[data-promo]'); if(pp) pp.onclick = () => { if(typeof pmGo === 'function') pmGo(Number(p.promo.id), 'roster'); };
