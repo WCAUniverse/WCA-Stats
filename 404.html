@@ -2906,6 +2906,9 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
   .f5b{width:20px; height:20px; border-radius:4px; display:inline-flex; align-items:center;
     justify-content:center; font-family:var(--font-display); font-size:12px; font-weight:600; color:#0b0b0d;}
   .f5b.w{background:var(--win);} .f5b.l{background:var(--loss); color:#fff;} .f5b.d{background:var(--muted);} .f5b.n{background:transparent; border:1px solid var(--muted2); color:var(--muted2);}
+  /* over the top loss (Royal Rumble, Battle Royal): shown, but not counted as a loss */
+  .f5b.r, .f5.r{background:#8a5cf6; color:#fff;}
+  .dh-sq.r{background:rgba(138,92,246,.3); border-color:rgba(138,92,246,.65); color:#d9c9ff;}
 
   /* per-wrestler match history */
   .mh-wrap{margin-top:16px; border-top:1px solid var(--line); padding-top:12px;}
@@ -10460,7 +10463,7 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
       <div>Every match on a WCA card counts toward exactly one division.
       The <b style="color:var(--win)">winner</b> earns a Win, and a contender point if they're not the champion. Three points makes them <b>#1 Contender</b> and earns a title shot; taking the shot resets their points, win or lose.
       Whoever gets <b style="color:var(--loss)">pinned, tapped out, or eliminated</b> takes the Loss.
-      Anyone else on the losing end who never took the fall gets a <b>No-Win</b>, it doesn't count against their record.
+      Anyone else on the losing end who never took the fall gets a <b>No Contest</b>, it doesn't count against their record.
       Champions sit at the top of their division until they lose the belt, and every record, form box, and title change updates automatically after each show.
       Tap any name to open their profile and see their match-by-match history.
       <span id="rec-range-note">Records, rankings and contender points count from WCA 34 on, when the current era began. Earlier shows are still on Past Events and the Timeline, they just don't count.</span></div>
@@ -10469,8 +10472,8 @@ button.evc-day:hover{border-color:var(--gold); background:rgba(233,185,73,.08);}
       <span><b class="lg-rank">#</b> = rank in division</span>
       <span><span class="lg-ring"></span> = win rate</span>
       <span><i class="ti ti-brand-twitch" style="color:var(--gold)"></i> = social handles</span>
-      <span><span class="f5b w" style="width:16px;height:16px">W</span><span class="f5b d" style="width:16px;height:16px">D</span><span class="f5b l" style="width:16px;height:16px">L</span><span class="f5b n" style="width:16px;height:16px">N</span> = last 5 (newest left · W win, D draw, L loss, N no-win)</span>
-      <span><b style="color:var(--win)">W</b> <b style="color:var(--muted)">D</b> <b style="color:var(--loss)">L</b> <b style="color:var(--muted2)">NW</b> = total record (Wins, Draws, Losses, No Wins)</span>
+      <span><span class="f5b w" style="width:16px;height:16px">W</span><span class="f5b d" style="width:16px;height:16px">D</span><span class="f5b l" style="width:16px;height:16px">L</span><span class="f5b n" style="width:16px;height:16px">NC</span><span class="f5b r" style="width:16px;height:16px">L</span> = last 5 (newest left · W win, D draw, L loss, NC no contest, purple L lost a Royal Rumble or Battle Royal, not counted as a loss)</span>
+      <span><b style="color:var(--win)">W</b> <b style="color:var(--muted)">D</b> <b style="color:var(--loss)">L</b> <b style="color:var(--muted2)">NC</b> = total record (Wins, Draws, Losses, No Contests)</span>
       <span><span class="dots" style="display:inline-flex;padding:0 2px"><span class="cp on"></span><span class="cp"></span></span> = contender point, glowing when earned, an empty ring when not (3 = #1 contender)</span>
     </div>
     <div class="rank-block" data-block="Champions"><div class="section-title">Champions</div><div id="champions-content"><div class="loading">Loading…</div></div></div>
@@ -12903,14 +12906,14 @@ function wlText(wins, losses, noWins, draws){
     + `<span class="w2"><b>${w}</b> W</span>`
     + `<span class="dash2">·</span><span class="d2"><b>${d}</b> D</span>`
     + `<span class="dash2">·</span><span class="l2"><b>${l}</b> L</span>`
-    + `<span class="dash2">·</span><span class="nw2"><b>${nw}</b> NW</span>`
+    + `<span class="dash2">·</span><span class="nw2"><b>${nw}</b> NC</span>`
     + `</span>`;
 }
 // Last-5 squares for a ranking row (compact). Supports W / L / D / N (no-win).
 function last5Mini(s){
-  const f=String(s||'').toUpperCase().split(/[\s,]+/).filter(x=>['W','L','D','N'].includes(x)).slice(0,5);
+  const f=String(s||'').toUpperCase().split(/[\s,]+/).filter(x=>['W','L','D','N','R'].includes(x)).slice(0,5);
   if(!f.length) return '<span class="f5mini-empty"></span>';
-  return '<span class="f5mini">'+f.map(r=>`<span class="f5b ${r==='W'?'w':r==='L'?'l':r==='D'?'d':'n'}">${r}</span>`).join('')+'</span>';
+  return '<span class="f5mini">'+f.map(r=>r==='R' ? `<span class="f5b r" title="Lost a Royal Rumble or Battle Royal, not counted as a loss">L</span>` : `<span class="f5b ${r==='W'?'w':r==='L'?'l':r==='D'?'d':'n'}">${r==='N'?'NC':r}</span>`).join('')+'</span>';
 }
 let RANK_BY_NAME = {};   // name -> [{division, rank}]
 let DIV_MEMBERS = {Mens:new Set(), Womens:new Set(), Undisputed:new Set()};
@@ -13507,19 +13510,20 @@ function fieldRow(label, value){
 // Parse a stored last5 string ("W,W,L,D,W" newest-first) into ['W','W',...].
 function parseLast5(s){
   if(!s) return [];
-  return String(s).toUpperCase().split(/[\s,]+/).filter(x=>['W','L','D','N'].includes(x)).slice(0,5);
+  return String(s).toUpperCase().split(/[\s,]+/).filter(x=>['W','L','D','N','R'].includes(x)).slice(0,5);
 }
 // Colored W/L/D squares + a streak readout, newest on the left.
 function last5HTML(s){
   const f=parseLast5(s);
   if(!f.length) return '';
   const squares=f.map(r=>{
+    if(r==='R') return `<span class="f5 r" title="Lost a Royal Rumble or Battle Royal, not counted as a loss">L</span>`;
     const cls=r==='W'?'w':r==='L'?'l':r==='D'?'d':'n';
-    return `<span class="f5 ${cls}">${r}</span>`;
+    return `<span class="f5 ${cls}">${r==='N'?'NC':r}</span>`;
   }).join('');
   // streak = leading run of identical results (newest-first)
   let n=0; for(const r of f){ if(r===f[0]) n++; else break; }
-  const streakTxt = f[0]==='W'?`W${n}`:f[0]==='L'?`L${n}`:f[0]==='D'?`D${n}`:`N${n}`;
+  const streakTxt = f[0]==='W'?`W${n}`:f[0]==='L'||f[0]==='R'?`L${n}`:f[0]==='D'?`D${n}`:`NC${n}`;
   return `<div class="pf-row"><span class="pf-lbl">Last 5</span>
     <span class="pf-val"><span class="f5row">${squares}</span>
     <span class="f5streak">${streakTxt}</span></span></div>`;
@@ -13636,7 +13640,7 @@ function rcCardHTML(hostId){
       <div class="rc-num w"><b>${r.wins}</b><span>Wins</span></div>
       <div class="rc-num l"><b>${r.losses}</b><span>Losses</span></div>
       <div class="rc-num d"><b>${r.draws}</b><span>Draws</span></div>
-      <div class="rc-num nw"><b>${r.no_wins}</b><span>No Wins</span></div>
+      <div class="rc-num nw"><b>${r.no_wins}</b><span>No Contests</span></div>
     </div>
     <div class="rc-foot">
       <div class="rc-pct"><span class="rc-lbl">Win rate</span><b>${Math.round((r.win_pct||0)*100)}%</b></div>
@@ -13695,7 +13699,8 @@ async function renderWrestlerHistory(name, hostId){
     <div>Newest matches first.
     <span class="f5b w" style="width:16px;height:16px">W</span> won the match ·
     <span class="f5b l" style="width:16px;height:16px">L</span> lost, they were pinned, tapped out, or eliminated ·
-    <span class="f5b n" style="width:16px;height:16px">N</span> no-win, they were on the losing end but never took the fall, so it doesn't count against them ·
+    <span class="f5b n" style="width:16px;height:16px">NC</span> no contest, they were on the losing end but it doesn't count against them ·
+    <span class="f5b r" style="width:16px;height:16px">L</span> lost a Royal Rumble or Battle Royal, shown but not counted as a loss ·
     <span class="f5b n" style="width:16px;height:16px">?</span> no winner saved for that match yet ·
     <span class="f5b d" style="width:16px;height:16px">D</span> draw.
     <i class="ti ti-crown" style="color:var(--gold)"></i> = a championship was on the line.
@@ -14789,7 +14794,7 @@ function recFor(name){
 function recLine(rec, who){
   const parts = [`<span class="w"><b>${rec.w}</b>W</span>`, `<span class="l"><b>${rec.l}</b>L</span>`];
   if(rec.d)  parts.push(`<span class="d"><b>${rec.d}</b>D</span>`);
-  if(rec.nw) parts.push(`<span class="nw"><b>${rec.nw}</b>NW</span>`);
+  if(rec.nw) parts.push(`<span class="nw"><b>${rec.nw}</b>NC</span>`);
   return `<span class="frec-line">${who?`<span class="frec-who">${esc(who)}</span>`:''}${parts.join('<span class="sep">·</span>')}</span>`;
 }
 function recEmpty(rec){ return !rec || (rec.w+rec.l+rec.d+rec.nw)===0; }
@@ -29309,11 +29314,11 @@ async function renderDhCharCard(){
     : s.rank ? 'Rank #' + s.rank : 'Unranked';
   const streak = s.last.length
     ? `<div class="dh-streak">${s.last.map(r=>{
-        const c = r==='W'?'w':r==='L'?'l':r==='D'?'d':'n';
-        return `<span class="dh-sq ${c}" title="${E(r)}">${E(r)}</span>`;
+        const c = r==='W'?'w':r==='L'?'l':r==='R'?'r':r==='D'?'d':'n';
+        return `<span class="dh-sq ${c}" title="${r==='R' ? 'Lost a Royal Rumble or Battle Royal, not counted as a loss' : E(r)}">${r==='R' ? 'L' : r==='N' ? 'NC' : E(r)}</span>`;
       }).join('')}</div>` : '';
   const tally = [
-    s.wins ? s.wins+'W' : '', s.losses ? s.losses+'L' : '', s.nowins ? s.nowins+'NW' : ''
+    s.wins ? s.wins+'W' : '', s.losses ? s.losses+'L' : '', s.nowins ? s.nowins+'NC' : ''
   ].filter(Boolean).join(' · ');
 
   host.innerHTML = `<div class="dh-card"><div class="dh-char">
