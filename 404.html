@@ -2907,6 +2907,8 @@ try{ WCASeason.onRollover(()=>{ if(typeof applyTheme === 'function') applyTheme(
     justify-content:center; font-family:var(--font-display); font-size:12px; font-weight:600; color:#0b0b0d;}
   .f5b.w{background:var(--win);} .f5b.l{background:var(--loss); color:#fff;} .f5b.d{background:var(--muted);} .f5b.n{background:transparent; border:1px solid var(--muted2); color:var(--muted2);}
   /* over the top loss (Royal Rumble, Battle Royal): shown, but not counted as a loss */
+  .rc-ott{display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-family:var(--font-body); font-size:14.5px; line-height:1.45; color:var(--txt-2);}
+  .rc-ott .f5b{flex:0 0 auto;}
   .f5b.r, .f5.r{background:#8a5cf6; color:#fff;}
   .dh-sq.r{background:rgba(138,92,246,.3); border-color:rgba(138,92,246,.65); color:#d9c9ff;}
 
@@ -13597,6 +13599,22 @@ function rcDefaultIdx(list){
   });
   return best;
 }
+// Royal Rumble / Battle Royal losses kept apart from the record (admin Record rules, "separate").
+// Loaded once from wca_ott_losses(); nothing shows until the SQL for it has run.
+let RC_OTT = null, RC_OTT_LOADING = false;
+async function rcOttLoad(){
+  if(RC_OTT || RC_OTT_LOADING || typeof sb === 'undefined' || !sb) return;
+  RC_OTT_LOADING = true;
+  try{ const { data, error } = await sb.rpc('wca_ott_losses'); RC_OTT = {};
+    if(!error) (data || []).forEach(x => { RC_OTT[x.kind + '|' + rcNorm(x.name) + '|' + x.division] = +x.n || 0; }); }
+  catch(e){ RC_OTT = {}; }
+  RC_OTT_LOADING = false;
+  Object.keys(RC_STATE).forEach(h => { try{ rcRender(h); }catch(e){} });
+}
+function rcOttCount(st, r){
+  if(!RC_OTT){ rcOttLoad(); return 0; }
+  return r.kind === 'faction' ? (RC_OTT['fac|' + rcNorm(r.short) + '|Faction'] || 0) : (RC_OTT['div|' + rcNorm(st.name) + '|' + r.division] || 0);
+}
 function rcCardHTML(hostId){
   const st = RC_STATE[hostId];
   if(!st) return '';
@@ -13628,6 +13646,8 @@ function rcCardHTML(hostId){
     ? `<div class="rc-chips">${list.map((x,i)=>`<button type="button" class="rc-chip${i===st.idx?' on':''}"
          onclick="rcPick('${hostId}',${i})">${x.champ?'<i class="ti ti-crown"></i> ':''}${esc(x.short)}</button>`).join('')}</div>` : '';
   const l5 = r.last5 ? `<div class="rc-l5"><span class="rc-lbl">Last 5</span>${last5Mini(r.last5)}</div>` : '';
+  const ott = rcOttCount(st, r);
+  const ottLine = ott ? `<div class="rc-ott"><span class="f5b r" aria-hidden="true">L</span> <span><b>${ott}</b> over the top loss${ott === 1 ? '' : 'es'} (Royal Rumble or Battle Royal). Shown in the last 5, but not counted in this record.</span></div>` : '';
   return `<div class="rc-card" id="rc-${hostId}">
     <div class="rc-head">
       ${nav(-1,'ti-chevron-left','Previous division')}
@@ -13647,6 +13667,7 @@ function rcCardHTML(hostId){
       ${points}
       ${l5}
     </div>
+    ${ottLine}
   </div>`;
 }
 function rcRender(hostId){
@@ -14189,7 +14210,10 @@ function goWrestler(name){
   if(!name) return;
   // record it in the URL so refresh / share / back-button all land here
   const enc = encodeURIComponent(name);
-  wcaSetAddress('roster', 'w='+enc, wcaRoute().pg!=='roster');
+  const fromPg = wcaRoute().pg;
+  // remember the page the name was clicked on, so the profile's Back button returns there
+  window.WU_FROM = fromPg !== 'roster' ? fromPg : (window.WU_FROM || null);
+  wcaSetAddress('roster', 'w='+enc, fromPg!=='roster');
   activatePage('roster');
 
   const show = ()=>{
@@ -27201,6 +27225,7 @@ function wcaNavIcon(){
 }
 // Activate a page by its data-page key (shared by clicks, goPage, and hash restore).
 function activatePage(pg){
+  if(pg !== 'roster') window.WU_FROM = null;   // left the roster: a profile's Back no longer points anywhere special
   const btn=document.querySelector('nav [data-page="'+pg+'"]');
   // Pages reached without a nav button: account and the personal dashboard
   // (both from the user chip) and home (the logo).
@@ -44365,7 +44390,8 @@ window.WU = (function(){
     return out.sort((a,b) => String(b.when || '').localeCompare(String(a.when || '')));
   }
   let PROF = null, PROF_PUSHED = false;
-  const profBack = () => { if(PROF_PUSHED){ PROF_PUSHED = false; history.back(); } else goMode('sel'); };
+  // Back: to the page the name was clicked on (Rankings, Feed, a show...), else the roster select screen
+  const profBack = () => { if(PROF_PUSHED || window.WU_FROM){ PROF_PUSHED = false; window.WU_FROM = null; history.back(); } else goMode('sel'); };
   async function openProfile(p, push){
     if(!p) return;
     PROF = p; PROF_PUSHED = !!push; root.style.setProperty('--wu-acc', p.promo.color);
