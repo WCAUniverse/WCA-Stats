@@ -9039,6 +9039,119 @@ let sb = supabase.createClient('https://dmfbhszvrbaknaevdhxh.supabase.co', 'sb_p
 .tbx-wb-row input{height:46px;width:180px;padding:0 12px;background:var(--bg,#0b0b0d);border:1px solid var(--tbx-line);border-radius:6px;color:var(--tbx-txt);font-size:17px;font-family:inherit}
 .tbx-wb-row button{height:46px;padding:0 20px;border-radius:6px;border:0;background:var(--tbx-acc);color:#15120a;font-weight:700;font-size:17px;cursor:pointer;font-family:inherit}
 .tbx-wb-msg{min-height:1px}.tbx-wb-msg.err{color:#E24B4A}.tbx-wb-msg.ok{color:#3ECF8E}
+/* ===== double elimination map ===== */
+.tbx2{--tbx2-m:#9b6bff;--tbx2-l:#ff9a3c}
+.tbx2-how{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px}
+.tbx2-how div{background:var(--tbx-bg);border:1px solid var(--tbx-line);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--tbx-txt)}
+.tbx2-how b{display:block;font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-size:18px;letter-spacing:.04em;text-transform:uppercase}
+.tbx2-how .m b{color:var(--tbx2-m)}.tbx2-how .l b{color:var(--tbx2-l)}.tbx2-how .g b{color:var(--tbx-acc)}
+.tbx-mapbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--tbx-line);background:var(--tbx-bg);border-radius:10px 10px 0 0}
+.tbx-mapbar button{min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--tbx-line);background:transparent;color:var(--tbx-txt);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.tbx-map{position:relative;height:min(74vh,880px);min-height:420px;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.5px) 0 0/22px 22px,var(--tbx-bg2)}
+.tbx-map.drag{cursor:grabbing}
+.tbx2-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.tbx2-stage.glide{transition:transform .55s ease}
+.tbx-maphint{position:absolute;right:10px;bottom:10px;background:rgba(14,13,19,.85);border:1px solid var(--tbx-line);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--tbx-muted);pointer-events:none}
+.tbx2-svg{position:absolute;left:0;top:0;overflow:visible}
+.tbx2-svg polyline{fill:none;stroke-linejoin:round}
+.tbx2-svg .b{stroke:#353141;stroke-width:3}
+.tbx2-svg .lit{stroke-width:4}
+.tbx2-svg .glow{stroke-width:12;opacity:.22}
+.tbx2-svg .dim{stroke-width:3;opacity:.3}
+.tbx2-svg .cl{stroke:#E9B949;stroke-width:3;stroke-dasharray:8 7;opacity:.7}
+.tbx2-band{position:absolute;border-radius:18px}
+.tbx2-band.m{background:rgba(155,107,255,.06);border:1px solid rgba(155,107,255,.22)}
+.tbx2-band.l{background:rgba(255,154,60,.06);border:1px solid rgba(255,154,60,.22)}
+.tbx2-bt{position:absolute;white-space:nowrap}
+.tbx2-bt b{display:block;font-family:var(--font-display,'Anton',sans-serif);font-weight:400;font-size:40px;line-height:1;text-transform:uppercase}
+.tbx2-bt span{display:block;font-size:18px;color:var(--tbx-muted);margin-top:6px}
+.tbx2-bt.m b{color:var(--tbx2-m)}.tbx2-bt.l b{color:var(--tbx2-l)}
+.tbx2-colh{position:absolute;transform:translateX(-50%);font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:17px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tbx2-colh.m{color:var(--tbx2-m)}.tbx2-colh.l{color:var(--tbx2-l)}
+.tbx2-slot{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border:2px dashed #4a4459;border-radius:6px;box-sizing:border-box}
+.tbx2-slot.arr{border-color:#7a5631}
+.tbx2-slot.sock{border-color:#332f3f;border-style:solid;background:rgba(255,255,255,.02)}
+.tbx2-nm{position:absolute;height:56px;margin-top:-28px;display:flex;flex-direction:column;justify-content:center;width:170px;line-height:1.1}
+.tbx2-nm b{font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:20px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tbx-txt)}
+.tbx2-nm i{font-style:normal;font-size:14px;color:var(--tbx-muted)}
+.tbx2-nm.r{text-align:right}
+.tbx2-nm.out b{color:#6d6878}.tbx2-nm.ghost b{opacity:.4}
+.tbx2-tok{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:6px;border:3px solid;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;justify-content:center;z-index:5;transition:opacity .45s,filter .45s,box-shadow .3s}
+.tbx2-tok img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.tbx2-tok .ini{font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-style:italic;font-weight:800;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.55);position:relative}
+.tbx2-tok .halves{position:absolute;inset:0;display:flex}
+.tbx2-tok .halves span{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-style:italic;font-weight:800;color:#fff;font-size:15px}
+.tbx2-tok.ghost{opacity:.28;filter:grayscale(1)}
+.tbx2-tok.out{opacity:.45;filter:grayscale(1)}
+.tbx2-tok.gm{box-shadow:0 0 0 3px rgba(155,107,255,.35),0 0 18px rgba(155,107,255,.55)}
+.tbx2-tok.gl{box-shadow:0 0 0 3px rgba(255,154,60,.35),0 0 18px rgba(255,154,60,.55)}
+.tbx2-tok.champ{box-shadow:0 0 0 4px rgba(233,185,73,.5),0 0 30px rgba(233,185,73,.8)}
+.tbx2-gf{position:absolute;border:2px solid #E9B949;border-radius:16px;background:linear-gradient(#1d1910,#120f09);text-align:center;box-sizing:border-box}
+.tbx2-gf .t{font-family:var(--font-display,'Anton',sans-serif);font-size:34px;line-height:1;color:#E9B949;text-transform:uppercase;margin-top:14px}
+.tbx2-gf .w{position:absolute;left:0;right:0;bottom:12px;font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--tbx-muted)}
+.tbx2-gf .w b{color:#E9B949;font-size:22px;letter-spacing:.02em}
+.tbx2-lbl{position:absolute;font-size:15px;color:var(--tbx-muted);line-height:1.2;white-space:nowrap}
+.tbx2-lbl b{display:block;font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--tbx-txt)}
+.tbx2-lbl b.m{color:var(--tbx2-m)}.tbx2-lbl b.l{color:var(--tbx2-l)}.tbx2-lbl b.g{color:#E9B949}
+/* ===== the finish screen (both formats) ===== */
+.tbx-show{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,22px);padding:20px;overflow:hidden;border-radius:10px;
+  background:radial-gradient(ellipse at 50% 45%,#2a2110 0%,#120f0a 45%,#09080c 100%);text-align:center;color:var(--tbx-txt)}
+.tbx-show[hidden]{display:none!important}
+.tbx-rays{position:absolute;left:50%;top:48%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(233,185,73,.10) 0 6deg,transparent 6deg 14deg);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 55%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 55%);animation:tbxspin 60s linear infinite}
+@keyframes tbxspin{to{transform:rotate(360deg)}}
+.tbx-sh-k{position:relative;font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:clamp(16px,2vw,22px);letter-spacing:.14em;text-transform:uppercase;color:#E9B949}
+.tbx-sh-t{position:relative;font-family:var(--font-display,'Anton',sans-serif);font-size:clamp(26px,4vw,48px);line-height:1;text-transform:uppercase;margin-top:4px}
+.tbx-vsrow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,4vw,60px);width:min(100%,1000px)}
+.tbx-fc{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.tbx-fc .big{position:relative;width:clamp(96px,17vw,190px);aspect-ratio:1;border:5px solid;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;transition:filter .5s,opacity .5s,box-shadow .5s}
+.tbx-fc .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.tbx-fc .big .ini{font-family:var(--font-display,'Anton',sans-serif);font-style:normal;color:#fff;font-size:clamp(38px,7vw,84px)!important;position:relative}
+.tbx-fc .big .halves{position:absolute;inset:0;display:flex}.tbx-fc .big .halves span{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-display,'Anton',sans-serif);color:#fff;font-size:clamp(24px,4vw,48px)}
+.tbx-fc .n{font-family:var(--font-display,'Anton',sans-serif);font-size:clamp(22px,3.6vw,46px);line-height:1.05;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}
+.tbx-fc .r{font-family:var(--font-cond,'Barlow Condensed',sans-serif);font-weight:700;font-size:clamp(14px,1.7vw,19px);letter-spacing:.1em;text-transform:uppercase;color:var(--tbx-muted)}
+.tbx-fc.lost .big{filter:grayscale(1);opacity:.35}.tbx-fc.lost .n{color:#6d6878}
+.tbx-fc.won .big{box-shadow:0 0 0 6px rgba(233,185,73,.45),0 0 60px rgba(233,185,73,.75)}
+.tbx-vs{font-family:var(--font-display,'Anton',sans-serif);font-size:clamp(54px,9vw,130px);line-height:1;color:#E9B949;transform:skewX(-8deg);text-shadow:0 0 30px rgba(233,185,73,.55)}
+.tbx-ban{position:relative}
+.tbx-ban b{display:block;font-family:var(--font-display,'Anton',sans-serif);font-weight:400;font-size:clamp(34px,6vw,76px);line-height:1;text-transform:uppercase;color:#E9B949;text-shadow:0 0 36px rgba(233,185,73,.6)}
+.tbx-ban span{display:block;font-size:clamp(16px,1.9vw,20px);margin-top:8px}
+.tbx-sh-back,.tbx-tofinal{position:relative;min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--tbx-line);background:var(--tbx-bg);color:var(--tbx-txt);font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+.tbx-tofinal{position:absolute;left:10px;top:10px;z-index:20;border-color:#E9B949;color:#E9B949}
+.tbx2 .tbx-tofinal{top:72px}
+.tbx-tofinal[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.tbx-rays{animation:none}.tbx2-stage.glide{transition:none}.tbx2-tok{transition:none}}
+/* ===== the full screen tournament editor ===== */
+.tbe-full{position:fixed;inset:0;z-index:9000;background:var(--bg,#0b0b0d);display:flex;flex-direction:column;gap:0}
+.tbe-top{display:flex;align-items:center;gap:14px;padding:12px max(16px,2vw);border-bottom:1px solid var(--tbx-line);background:var(--panel,#15151a);flex-wrap:wrap}
+.tbe-top-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.tbe-top-t b{font-family:var(--font-display,'Anton',sans-serif);font-weight:400;font-size:26px;line-height:1.1;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbe-body{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr)}
+.tbe-nav{display:flex;flex-direction:column;gap:4px;padding:16px 12px;border-right:1px solid var(--tbx-line);overflow:auto}
+.tbe-nav button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid transparent;background:transparent;min-height:48px;font-size:16px}
+.tbe-nav button span{width:26px;height:26px;border-radius:50%;border:1px solid var(--tbx-line);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.tbe-nav button.on{border-color:var(--tbx-acc);background:rgba(233,185,73,.1);color:var(--tbx-acc)}
+.tbe-nav button.on span{background:var(--tbx-acc);color:#15120a;border-color:var(--tbx-acc)}
+.tbe-main{overflow:auto;padding:20px max(16px,3vw) 60px;display:flex;flex-direction:column;gap:16px}
+.tbe-main>*{max-width:1400px;width:100%}
+.tbe-notes{margin:0;padding-left:20px;color:var(--tbx-muted);font-size:15px;display:flex;flex-direction:column;gap:4px}
+.tbe-notes b{color:var(--txt,var(--text,#f2f2f0))}
+.tbe-hl{margin:0;padding:10px 14px;border-left:3px solid var(--tbx-acc);background:rgba(233,185,73,.08);border-radius:0 6px 6px 0;font-size:15px}
+.tbe-hl.warn{border-left-color:#ff9a3c;background:rgba(255,154,60,.08)}
+.tbe input[type=number]{height:44px;padding:0 10px;background:var(--bg,#0b0b0d);border:1px solid var(--tbx-line);border-radius:6px;color:inherit;font-size:16px;font-family:inherit;width:12em}
+.tbe-pub{padding:12px;border:1px solid var(--tbx-acc);border-radius:8px}
+.tbe-recount{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tbe-scroll{overflow-x:auto}
+.tbe-table{border-collapse:collapse;width:100%;font-size:15px}
+.tbe-table th,.tbe-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--tbx-line);white-space:nowrap}
+.tbe-table th{font-family:var(--font-cond,'Barlow Condensed',sans-serif);letter-spacing:1px;text-transform:uppercase;color:var(--tbx-muted);font-size:14px}
+.tbe-item small.on{color:var(--tbx-acc)}
+@media(max-width:760px){.tbe-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.tbe-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--tbx-line);padding:8px}.tbe-nav button{flex:none;min-height:42px}.tbe-top-t b{font-size:20px}}
+.tbe-card>label.f{flex:none}
+.tbe .tbe-item{padding:14px;min-height:auto;height:auto}
+@media(max-width:760px){.tbe-top{gap:8px}.tbe-top-t{order:3;flex-basis:100%}.tbe-top>button{min-height:40px}}
+
 </style>
 </head>
 <body class="pe">
@@ -18441,9 +18554,10 @@ function pmRankMatches(pid){
   pid = Number(pid);
   if(!PM_RKM[pid]) PM_RKM[pid] = (async () => {
     try{
-      const [e, m] = await Promise.all([
+      const [e, m, tq] = await Promise.all([
         sb.from('promotion_events').select('id,name,event_date,status').eq('promotion_id', pid).neq('status', 'draft'),
-        sb.from('promotion_matches').select('id,event_id,slot,title,sides,winner_idx,bet_status').eq('promotion_id', pid)]);
+        sb.from('promotion_matches').select('id,event_id,slot,title,sides,winner_idx,bet_status').eq('promotion_id', pid),
+        sb.from('wca_tournaments').select('*').eq('promotion_id', pid)]);
       const evs = ((e && !e.error && e.data) || []).filter(x => x.event_date), byEv = {};
       evs.forEach(x => { byEv[x.id] = x; });
       const ms = ((m && !m.error && m.data) || []).filter(x => x.bet_status === 'settled' && byEv[x.event_id] && Array.isArray(x.sides))
@@ -18451,7 +18565,12 @@ function pmRankMatches(pid){
         .sort((a, b) => a.t - b.t || a.event_id - b.event_id || (a.slot || 0) - (b.slot || 0) || a.id - b.id);
       const used = new Set(ms.map(x => x.event_id));
       const shows = evs.filter(x => used.has(x.id)).map(x => ({ id:x.id, name:x.name, t:Date.parse(x.event_date) || 0 })).sort((a, b) => a.t - b.t || a.id - b.id);
-      return { ms, shows };
+      // tournament matches follow their tournament's Records and points settings
+      let adj = {};
+      try{ const tl = (tq && !tq.error && tq.data) || []; if(tl.length && typeof tbxPromoAdjust === 'function'){ const info = {};
+        ((m && m.data) || []).forEach(x => { info[String(x.id)] = { event_id:x.event_id, slot:x.slot, sides:Array.isArray(x.sides) ? x.sides : [], winner:x.winner_idx != null ? Number(x.winner_idx) : null, status:x.bet_status }; });
+        adj = tbxPromoAdjust(tl, info); } }catch(err){}
+      return { ms, shows, adj };
     }catch(err){ return { ms:[], shows:[] }; }
   })();
   return PM_RKM[pid];
@@ -18478,16 +18597,24 @@ function pmRankSections(D){
     const win = new Set(), lose = new Set(), all = new Set();
     sides.forEach((ks, i) => ks.forEach(k => { all.add(k); if(w == null) return; if(i === w) win.add(k); else lose.add(k); }));
     lose.forEach(k => { if(win.has(k)) lose.delete(k); });
-    return { t:m.t, ev:m.event_id, win, lose, all, title:!!titleByName[norm(m.title)] };
+    return { t:m.t, ev:m.event_id, win, lose, all, title:!!titleByName[norm(m.title)], tj:(M.adj || {})[String(m.id)] || null };
   });
   const lastShow = (M.shows || []).length ? M.shows[M.shows.length - 1] : null;
   const Tb = lastShow ? lastShow.t : null;      // "before the last show": the arrows compare to this
   // a record as it stood before time T (everything is counted when T is null)
   const recAt = (k, T) => { const e = E[k], r = Object.assign({}, e.rec); if(T == null) return r;
-    R.forEach(m => { if(m.t < T || !m.all.has(k)) return; if(m.win.has(k)) r.w--; else if(m.lose.has(k)) r.l--; else r.nc--; });
+    R.forEach(m => { if(m.t < T || !m.all.has(k) || (m.tj && m.tj.rec !== 'normal')) return; if(m.win.has(k)) r.w--; else if(m.lose.has(k)) r.l--; else r.nc--; });
     r.w = Math.max(0, r.w); r.l = Math.max(0, r.l); r.nc = Math.max(0, r.nc); return r; };
-  const titleWins = (k, T) => R.filter(m => m.title && m.win.has(k) && (T == null || m.t < T)).length;
-  const ptsAt = (k, T) => { const r = recAt(k, T); return r.w * pg.cp_w + r.l * pg.cp_l + r.nc * pg.cp_nc + (rk.tbonus ? rk.tbonus * titleWins(k, T) : 0); };
+  const titleWins = (k, T) => R.filter(m => m.title && m.win.has(k) && (T == null || m.t < T) && !(m.tj && m.tj.rec !== 'normal')).length;
+  const ptsAt = (k, T) => { const r = recAt(k, T); let p = r.w * pg.cp_w + r.l * pg.cp_l + r.nc * pg.cp_nc + (rk.tbonus ? rk.tbonus * titleWins(k, T) : 0);;
+    // tournament matches: points follow each tournament's own settings (a loss never takes anyone below 0)
+    let add = 0, take = 0;
+    R.forEach(m => { const a = m.tj; if(!a || (T != null && m.t >= T) || !m.all.has(k)) return;
+      const res = m.win.has(k) ? 'w' : m.lose.has(k) ? 'l' : 'n', normal = res === 'w' ? pg.cp_w : res === 'l' ? pg.cp_l : pg.cp_nc;
+      if(a.rec === 'normal' && a.pts !== 'normal') add -= normal;
+      if(a.rec !== 'normal' && a.pts === 'normal') add += normal;
+      if(a.pts === 'custom'){ if(res === 'w') add += a.win; else if(res === 'l') take += a.loss; } });
+    p += add; return take ? Math.max(0, p - take) : p; };
   const pct = r => (r.w + r.l) ? r.w / (r.w + r.l) : 0;
   const nameCmp = (a, b) => String(E[a].x.name || '').localeCompare(String(E[b].x.name || ''), undefined, { sensitivity:'base' });
   const recCmp = T => { const c = {}; const g = k => c[k] || (c[k] = { r:recAt(k, T), p:rk.style === 'points' ? ptsAt(k, T) : 0 });
@@ -18539,7 +18666,7 @@ function pmRankSections(D){
     const order = first.slice().sort(recCmp(startT === -Infinity ? -Infinity : startT));
     const items = [];
     keys.forEach(k => { if(!order.includes(k)){ const ct = created(k); if(ct < lim) items.push({ t:ct, z:0, join:k }); } });
-    R.forEach(m => { if(auto && m.t > startT && m.t < lim) items.push({ t:m.t, z:1, m }); });
+    R.forEach(m => { if(!(auto && m.t > startT && m.t < lim)) return; if(m.tj && m.tj.ladder !== 'normal'){ if(m.tj.ladder === 'winner' && m.tj.final) items.push({ t:m.t, z:1, tw:m }); return; } items.push({ t:m.t, z:1, m }); });
     rk.moves.forEach((mv, i) => { if(mv.l !== String(lk) || !inList.has(mv.k)) return; const t = Date.parse(mv.at) || 0; if(t < lim) items.push({ t, z:2, i, mv }); });
     items.sort((a, b) => a.t - b.t || a.z - b.z || (a.i || 0) - (b.i || 0));
     const streak = {};
@@ -18550,6 +18677,7 @@ function pmRankSections(D){
       if(it.mv){ const mv = it.mv; if(!order.includes(mv.k)) join(mv.k);
         const without = order.filter(k => k !== mv.k);
         put(mv.k, mv.b && without.includes(mv.b) ? without.indexOf(mv.b) : mv.to - 1); streak[mv.k] = 0; return; }
+      if(it.tw){ [...it.tw.win].filter(k => order.includes(k)).forEach(w => { put(w, order.indexOf(w) - (it.tw.tj.up || 0)); streak[w] = 0; }); return; }
       const m = it.m;
       const W = [...m.win].filter(k => order.includes(k)), L = [...m.lose].filter(k => order.includes(k));
       const took = new Set(), taken = new Set();
@@ -19021,7 +19149,7 @@ function pmRecFill(){
   document.querySelectorAll('[data-pm-rec]').forEach(el => {
     const p = P.roster.find(x => String(x.id) === el.getAttribute('data-pm-rec')); if(!p) return;
     const r = pmRecOf(P.recs, 'person', p);
-    const pts = r.w * P.page.cp_w + r.l * P.page.cp_l + r.nc * P.page.cp_nc, RK = pmRkOf(P.page);
+    const pts = (typeof tbxPromoPtsFix === 'function' && P.rkm) ? tbxPromoPtsFix(r.w * P.page.cp_w + r.l * P.page.cp_l + r.nc * P.page.cp_nc, sd => (sd.members || []).some(x => x && String(x.id) === String(p.id)), P.rkm, P.page) : r.w * P.page.cp_w + r.l * P.page.cp_l + r.nc * P.page.cp_nc, RK = pmRkOf(P.page);
     el.innerHTML = `<span><b>${r.w}</b> ${r.w === 1 ? 'Win' : 'Wins'}</span><span><b>${r.l}</b> ${r.l === 1 ? 'Loss' : 'Losses'}</span><span><b>${r.nc}</b> ${r.nc === 1 ? 'No contest' : 'No contests'}</span>${RK.style === 'points' && !RK.tbonus ? `<span><b>${pts}</b> ${esc(RK.pname)}</span>` : ''}`;
     el.hidden = false;
   });
@@ -26770,6 +26898,7 @@ function tbxTitleRoutes(P, Lay){
 function tbxMount(host, t, opts){
   opts = opts || {};
   if(host._tbx && host._tbx.destroy) host._tbx.destroy();   /* redrawn in the same spot: stop the old one first */
+  if(t.format === 'double') return tbxMount2(host, t, opts);
   const P = tbxPlan((t.entrants || []).length, t.uneven);
   if(!P){ host.innerHTML = ''; host._tbx = null; return null; }
   const X = { t, P, opts, tok:{}, out:{}, res:{}, shown:{}, log:[], cursor:0, moving:0, timers:[], els:{} };
@@ -26917,7 +27046,7 @@ function tbxMount(host, t, opts){
   const isReady = (k, j) => P.levels[k][j].kids.length > 1 && X.res[k + '-' + j] == null && P.levels[k][j].kids.every(ci => shownEnt(k - 1, ci) != null);
   const titleReady = () => !!champ && !!X.shown[P.L + '-0'] && X.res.title == null;
   const stepBack = () => { if(X.moving || X.cursor === 0) return; const s = X.log[X.cursor - 1]; undoResult(s.key, 1, () => { X.cursor--; paint(); }); };
-  const stepFwd = (mul, done) => { if(X.moving || X.cursor >= X.log.length) return; const s = X.log[X.cursor]; applyResult(s.key, s.w, mul, () => { X.cursor++; remember(); paint(); if(done) later(done, 60); }); };
+  const stepFwd = (mul, done) => { if(X.moving || X.cursor >= X.log.length) return; const s = X.log[X.cursor]; applyResult(s.key, s.w, mul, () => { X.cursor++; remember(); paint(); if(X.finishOk) finish(s.key); if(done) later(done, 60); }); };
   const toLive = () => { const go = () => { if(X.cursor < X.log.length) stepFwd(2.5, go); }; if(!X.moving) go(); };
   const seenKey = 'tbxSeen:' + t.id;
   const remember = () => { if(opts.preview) return; try{ localStorage.setItem(seenKey, String(Math.max(X.cursor, Number(localStorage.getItem(seenKey) || 0)))); }catch(e){} };
@@ -27008,6 +27137,7 @@ function tbxMount(host, t, opts){
     $('next').textContent = ready.length ? ready[0].label : over ? 'Tournament over' : 'Coming up';
     $('step').textContent = X.log.length ? (live() ? 'Live, ' : 'Replay, ') + 'match ' + X.cursor + ' of ' + X.log.length : 'No results yet';
     $('prev').disabled = X.cursor === 0; $('nextb').disabled = live(); $('live').disabled = live();
+    if(X.present && !X.moving) X.present(false);
     if(opts.preview){
       const box = $('ready');
       box.innerHTML = live() ? ready.map((r, i) => `<div class="row"><b>${tbxEsc(r.label)}</b>${r.kids.map((e, s) => `<button type="button" data-pick="${i}:${s}">${tbxEsc(e === 'champ' ? champ.name : ents[e].name)} wins</button>`).join('')}</div>`).join('') || '<p>No matches waiting.</p>' : '<p>You are watching a replay. Press Jump to live to pick more test winners.</p>';
@@ -27016,8 +27146,14 @@ function tbxMount(host, t, opts){
   const pick = (key, w) => {
     if(X.moving || !live() || X.res[key] != null) return;
     X.log.push({ key, w }); X.cursor++;
-    applyResult(key, w, 1);
+    applyResult(key, w, 1, () => finish(key));
   };
+  /* the big finish screen after the Final (and the title match) */
+  const finalKey = P.L + '-0';
+  const showKind = () => !X.shown[finalKey] ? null : !champ ? 'crown' : X.shown.title ? 'title' : 'vs';
+  const present = anim => { X.finalist = X.shown[finalKey] ? tbxEnt(P, X.res, P.L, 0) : null; X.titleW = X.res.title; return tbxPresent(X, $('box'), showKind(), anim); };
+  const finish = key => { if(key === finalKey || key === 'title'){ X.hideShow = false; present(true); } };
+  X.present = present;
 
   /* buttons */
   $('prev').onclick = stepBack;
@@ -27054,6 +27190,8 @@ function tbxMount(host, t, opts){
   }
   X.cursor = seen;
   if(seen === X.log.length) remember();
+  X.hideShow = !opts.preview && seen === X.log.length;   /* returning fans see the bracket first, with a button for the final screen */
+  X.finishOk = true;
   /* put everyone where those results leave them */
   const settle = () => {
     X.tok = {}; X.out = {};
@@ -27080,6 +27218,7 @@ function tbxMount(host, t, opts){
    Open until the admin or owner closes it, or the deciding match gets a result.
    Pays in the money of whoever runs the tournament. */
 function tbxAlive(X){
+  if(X.D) return tbxAlive2(X);
   const P = X.P, full = X.full, out = {};
   tbxKeys(P, !!X.champ).forEach(key => {
     const w = full[key]; if(w == null) return;
@@ -27146,6 +27285,17 @@ async function tbxTournamentsFor(kind, eventId){
   TBX.cache[k] = { at:Date.now(), list };
   return list;
 }
+/* on an older show's page, hide results from the tournament's later shows (no spoilers) */
+async function tbxUpTo(t, kind, eventId, info){
+  const S = tbxSb(); if(!S || eventId == null) return info;
+  const ids = [...new Set([String(eventId)].concat((t.show_ids || []).map(String), Object.values(info).map(m => String(m.event_id))))].map(Number).filter(x => isFinite(x));
+  let dates = {};
+  try{ const r = await S.from(kind === 'promo' ? 'promotion_events' : 'events').select('id,event_date').in('id', ids); (r.data || []).forEach(e => { dates[String(e.id)] = e.event_date ? Date.parse(e.event_date) : null; }); }catch(e){ return info; }
+  const here = dates[String(eventId)]; if(here == null || isNaN(here)) return info;
+  const out = {};
+  Object.keys(info).forEach(k => { const m = info[k], d = dates[String(m.event_id)]; out[k] = (d != null && !isNaN(d) && d > here) ? Object.assign({}, m, { winner:null }) : m; });
+  return out;
+}
 /* any <div class="tbx-host" data-kind="wca|promo" data-ev="id" data-card="selector"> inside root */
 async function tbxScan(root){
   if(!root) return;
@@ -27155,23 +27305,647 @@ async function tbxScan(root){
     const list = await tbxTournamentsFor(h.dataset.kind || 'wca', h.dataset.ev);
     const t = list.find(x => x.published) || list[0];
     if(!t){ h.remove(); continue; }
-    const info = await tbxLoadInfo(t);
+    const info = await tbxUpTo(t, h.dataset.kind || 'wca', h.dataset.ev, await tbxLoadInfo(t));
     const cardEl = h.dataset.card ? root.querySelector(h.dataset.card) : null;
     tbxMount(h, t, { info, cardEl });
   }
 }
 
+/* ===================== DOUBLE ELIMINATION =====================
+   Main bracket on top, Grand Final in the middle, losers bracket underneath.
+   Lose once and you drop to the losers bracket, lose twice and you're out.
+   Bracket match keys: main w<round>-<n>, losers l<n>, lsf (losers semifinal),
+   lf (losers final: vs the main final loser), gf (Grand Final), title. */
+const TB2 = { Q:56, PV:84, COL:150, NW:170, CG:210, GFW:320, GFH:236 };
+function tbxPlan2(n){
+  if(!(n >= 3)) return null;
+  const N = [], mk = o => { o.id = N.length; N.push(o); return o; };
+  let M = 2; while(M < n) M *= 2;
+  let order = [1, 2]; while(order.length < M){ const len = order.length, nx = []; order.forEach(s => { nx.push(s); nx.push(2 * len + 1 - s); }); order = nx; }
+  const R = Math.log2(M), wbR = [];
+  let level = order.map((s, i) => s <= n ? mk({ br:'w', leaf:true, ent:s - 1, side:i < M / 2 ? 0 : 1 }) : null);
+  for(let r = 1; level.length > 1; r++){
+    const nx = []; wbR[r] = [];
+    for(let j = 0; j < level.length; j += 2){
+      const a = level[j], b = level[j + 1];
+      if(a && b){ const m = mk({ br:'w', kids:[a.id, b.id], round:r, side:r === R ? 2 : a.side }); m.key = 'w' + r + '-' + wbR[r].length; a.parent = m.id; b.parent = m.id; nx.push(m); wbR[r].push(m); }
+      else nx.push(a || b);
+    }
+    level = nx;
+  }
+  const W = level[0];
+  const lbRoots = []; let li = 0;
+  const lm = (kids, side) => { const m = mk({ br:'l', kids:kids.map(k => k.id), side }); m.key = 'l' + (li++); kids.forEach(k => { k.parent = m.id; }); return m; };
+  for(const s of [0, 1]){
+    let pool = [];
+    for(let r = 1; r < R; r++){
+      const arr = wbR[r].filter(m => m.side === s).map(m => { const a = mk({ br:'l', leaf:true, arrival:true, from:r, src:m.id, side:s }); m.drop = a.id; return a; });
+      if(!pool.length) pool = arr;
+      else if(arr.length){
+        const A = r % 2 ? arr : arr.slice().reverse(), k = Math.min(pool.length, A.length), nx = [];
+        for(let i = 0; i < k; i++) nx.push(lm([pool[i], A[i]], s));
+        pool = nx.concat(pool.slice(k), A.slice(k));
+      }
+      const next = r < R - 1 ? wbR[r + 1].filter(m => m.side === s).length : 1;
+      while(pool.length > Math.max(1, next)){
+        const nx = [];
+        for(let j = 0; j < pool.length; j += 2) nx.push(pool[j + 1] ? lm([pool[j], pool[j + 1]], s) : pool[j]);
+        pool = nx;
+      }
+    }
+    lbRoots[s] = pool[0] || null;
+  }
+  const roots = lbRoots.filter(Boolean);
+  let Ml;
+  if(roots.length === 2){ Ml = mk({ br:'l', kids:roots.map(x => x.id), side:2, key:'lsf' }); roots.forEach(x => { x.parent = Ml.id; }); }
+  else Ml = roots[0];
+  const Bn = mk({ br:'l', leaf:true, arrival:true, from:R, src:W.id, side:2 }); W.drop = Bn.id;
+  const S = mk({ br:'l', kids:[Ml.id, Bn.id], side:2, special:'S', key:'lf' }); Ml.parent = S.id; Bn.parent = S.id;
+  const C = mk({ br:'c', kids:[W.id, S.id], side:2, special:'C', key:'gf' }); W.parent = C.id; S.parent = C.id;
+  /* play order: by how deep in the tournament each match sits */
+  const dep = nd => { if(nd.dep != null) return nd.dep; if(nd.leaf) return (nd.dep = nd.arrival ? dep(N[nd.src]) : 0); return (nd.dep = Math.max(...nd.kids.map(k => dep(N[k]))) + 1); };
+  N.forEach(dep);
+  const matches = N.filter(x => !x.leaf).sort((a, b) => a.dep - b.dep || (a.br === b.br ? 0 : a.br === 'l' ? -1 : 1) || a.id - b.id);
+  const byKey = {}; matches.forEach(m => { byKey[m.key] = m; });
+  return { n, R, N, W, Ml, Bn, S, C, wbH:[N[W.kids[0]], N[W.kids[1]]], lbH:lbRoots.filter(Boolean), keys:matches.map(m => m.key), byKey, double:true };
+}
+/* who stands at a spot, given the results so far (res: key -> winning kid number) */
+function tbxOcc2(D, res, nd){
+  if(nd.leaf){
+    if(!nd.arrival) return nd.ent;
+    const src = D.N[nd.src], w = res[src.key];
+    return w == null ? null : tbxOcc2(D, res, D.N[src.kids[1 - w]]);
+  }
+  const w = res[nd.key];
+  return w == null ? null : tbxOcc2(D, res, D.N[nd.kids[w]]);
+}
+function tbxKeys2(D, champ){ return D.keys.concat(champ ? ['title'] : []); }
+function tbxRoundName2(D, key, tags){
+  if(key === 'title') return 'Title match';
+  const m = D.byKey[key]; if(!m) return key;
+  if(key === 'gf') return 'Grand Final';
+  if(key === 'lf') return 'Losers final';
+  if(key === 'lsf') return 'Losers semifinal';
+  if(m.br === 'w'){
+    const same = D.keys.filter(k => D.byKey[k].br === 'w' && D.byKey[k].round === m.round), num = same.length > 1 ? ' ' + (same.indexOf(key) + 1) : '';
+    if(m.round === D.R) return 'Main final';
+    if(m.round === D.R - 1) return 'Main semifinal' + num;
+    if(m.round === D.R - 2) return 'Main quarterfinal' + num;
+    return 'Main round ' + m.round + num;
+  }
+  const col = m.col != null ? m.col : m.dep;
+  const same = D.keys.filter(k => D.byKey[k].br === 'l' && /^l\d/.test(k) && (D.byKey[k].col != null ? D.byKey[k].col : D.byKey[k].dep) === col);
+  return 'Losers round ' + col + (same.length > 1 ? ' ' + (same.indexOf(key) + 1) : '');
+}
+function tbxResults2(t, D, info){
+  const res = {}; info = info || {};
+  tbxKeys2(D, !!(t.champion && t.champion.name)).forEach(key => {
+    let kidsEnts;
+    if(key === 'title'){ const f = tbxOcc2(D, res, D.C); if(f == null) return; kidsEnts = [f, 'champ']; }
+    else { kidsEnts = D.byKey[key].kids.map(k => tbxOcc2(D, res, D.N[k])); if(kidsEnts.some(e => e == null)) return; }
+    const link = (t.links || {})[key], m = link && info[String(link.match_id)];
+    if(m && m.winner != null){ const w = tbxKidFromSide(t, kidsEnts, m.sides, m.winner); if(w != null){ res[key] = w; return; } }
+    const man = (t.manual || {})[key];
+    if(man != null && man < kidsEnts.length) res[key] = Number(man);
+  });
+  return res;
+}
+/* positions */
+function tbxLayout2(D){
+  const { Q, PV, COL, NW, CG, GFH } = TB2, N = D.N;
+  const setCols = nd => {
+    if(nd.leaf){ if(!nd.arrival) nd.col = 0; return; }
+    nd.kids.forEach(k => setCols(N[k]));
+    const ks = nd.kids.map(k => N[k]), known = ks.filter(k => k.col != null);
+    const base = known.length ? Math.max(...known.map(k => k.col)) : 0;
+    ks.forEach(k => { if(k.col == null) k.col = base; });
+    nd.col = Math.max(...ks.map(k => k.col)) + 1;
+  };
+  N.forEach(x => { if(x.br !== 'c') delete x.col; });
+  [...D.wbH, ...D.lbH].forEach(h => { setCols(h); if(h.col == null) h.col = 0; });
+  const maxCol = Math.max(...[...D.wbH, ...D.lbH].map(h => h.col));
+  const LX = 24 + NW + 12 + Q / 2, W = 2 * (LX + maxCol * COL + CG), mid = W / 2;
+  const leavesOf = nd => nd.leaf ? [nd] : nd.kids.flatMap(k => leavesOf(N[k]));
+  const place = (halves, top) => {
+    const cnt = halves.map(h => leavesOf(h).length), mx = Math.max(...cnt);
+    halves.forEach((h, s) => {
+      const side = halves.length === 1 ? 0 : s;
+      leavesOf(h).forEach((lf, i) => { lf.y = top + (mx - cnt[s]) * PV / 2 + i * PV + PV / 2; });
+      const fill = nd => { if(!nd.leaf){ nd.kids.forEach(k => fill(N[k])); nd.y = nd.kids.reduce((a, k) => a + N[k].y, 0) / nd.kids.length; }
+        const off = (h.col - nd.col) * COL; nd.x = side ? mid + CG + off : mid - CG - off; nd.hs = side; };
+      fill(h);
+    });
+    return top + mx * PV;
+  };
+  const wTop = 150, wBot = place(D.wbH, wTop);
+  D.W.x = mid; D.W.y = (D.wbH[0].y + D.wbH[1].y) / 2;
+  D.C.x = mid; D.C.y = wBot + 110 + GFH / 2;
+  D.S.x = mid; D.S.y = D.C.y + GFH / 2 + 120;
+  const Jy = D.S.y + Q / 2 + 70; D.Bn.x = mid + 190; D.Bn.y = Jy;
+  const lTop = Jy + 190, lBot = place(D.lbH, lTop);
+  if(D.Ml.key === 'lsf'){ D.Ml.x = mid; D.Ml.y = (D.lbH[0].y + D.lbH[1].y) / 2; }
+  return { W, H:lBot + 50, mid, wTop, wBot, lTop, Jy };
+}
+function tbxRoute2(D, L, nd){
+  const N = D.N, p = N[nd.parent], h = TB2.Q / 2, mid = L.mid;
+  if(p.special === 'C') return nd === D.W ? [{ x:mid, y:nd.y + h }, { x:mid, y:p.y - TB2.GFH / 2 }] : [{ x:mid, y:nd.y - h }, { x:mid, y:p.y + TB2.GFH / 2 }];
+  if(p.special === 'S'){
+    if(nd.arrival) return [{ x:nd.x - h, y:L.Jy }, { x:mid, y:L.Jy }, { x:mid, y:p.y + h }];
+    if(nd.x === mid) return [{ x:mid, y:nd.y - h }, { x:mid, y:L.Jy }, { x:mid, y:p.y + h }];
+    const dir = mid > nd.x ? 1 : -1;
+    return [{ x:nd.x + dir * h, y:nd.y }, { x:mid, y:nd.y }, { x:mid, y:L.Jy }, { x:mid, y:p.y + h }];
+  }
+  const dir = p.x > nd.x ? 1 : -1, bx = p.x - dir * (h + 20);
+  return [{ x:nd.x + dir * h, y:nd.y }, { x:bx, y:nd.y }, { x:bx, y:p.y }, { x:p.x - dir * h, y:p.y }];
+}
+function tbxTokHTML(en, Q){
+  if(en.image) return `<img src="${tbxEsc(en.image)}" alt="" loading="lazy" onerror="this.remove()"><span class="ini" style="font-size:${Math.round(Q * .36)}px">${tbxEsc(tbxIni(en.name))}</span>`;
+  if(en.members && en.members.length >= 2 && en.tags) return `<div class="halves"><span>${tbxEsc(tbxIni(en.members[0]))}</span><span style="border-left:2px solid ${en.color}">${tbxEsc(tbxIni(en.members[1]))}</span></div>`;
+  return `<span class="ini" style="font-size:${Math.round(Q * .36)}px">${tbxEsc(tbxIni(en.name))}</span>`;
+}
+
+/* ---------- the big finish: tournament winner, or the title match against the champion ---------- */
+function tbxPresentHTML(X, kind){
+  const t = X.t, ch = X.champ, f = X.finalist != null ? X.ents[X.finalist] : null;
+  if(!f) return '';
+  const card = (en, role, cls) => `<div class="tbx-fc ${cls || ''}"><div class="big" style="border-color:${en.color};background:${tbxFill(en.color)}">${tbxTokHTML(en, 180)}</div><div class="n">${tbxEsc(en.name)}</div><div class="r">${role}</div></div>`;
+  const title = t.title_name ? 'the ' + t.title_name : 'the title';
+  if(kind === 'crown') return `<div class="tbx-rays"></div><div class="tbx-sh-k">${tbxEsc(t.name)}</div>${card(f, X.P && !X.D ? 'Won the Final' : 'Won the Grand Final', 'won')}<div class="tbx-ban"><b>Tournament winner</b><span>${tbxEsc(f.name)} wins ${tbxEsc(t.name)}</span></div>`;
+  const done = kind === 'title', keep = X.titleW === 1;
+  const chEn = Object.assign({ members:[] }, ch, { color:'#E9B949' });
+  return `${done ? '<div class="tbx-rays"></div>' : ''}<div><div class="tbx-sh-k">Title match</div><div class="tbx-sh-t">${tbxEsc(t.title_name || t.name)}</div></div>
+    <div class="tbx-vsrow">${card(f, 'Tournament winner', done ? (keep ? 'lost' : 'won') : '')}<div class="tbx-vs">VS</div>${card(chEn, 'Champion', done ? (keep ? 'won' : 'lost') : '')}</div>
+    ${done ? `<div class="tbx-ban"><b>${keep ? 'Still champion' : 'New champion'}</b><span>${keep ? `${tbxEsc(ch.name)} keeps ${tbxEsc(title)}` : `${tbxEsc(f.name)} wins ${tbxEsc(title)}`}</span></div>` : `<div class="tbx-ban"><span>The tournament winner faces the champion for ${tbxEsc(title)}</span></div>`}`;
+}
+/* show (or hide) the finish screen over the bracket box. kind: crown | vs | title | null */
+async function tbxPresent(X, box, kind, anim){
+  let ov = box.querySelector(':scope > .tbx-show'), back = box.querySelector(':scope > .tbx-tofinal');
+  if(!ov){ ov = document.createElement('div'); ov.className = 'tbx-show'; ov.hidden = true; box.appendChild(ov); }
+  if(!back){ back = document.createElement('button'); back.type = 'button'; back.className = 'tbx-tofinal'; back.hidden = true; back.textContent = 'Show the final result'; box.appendChild(back); }
+  back.onclick = () => { X.hideShow = false; tbxPresent(X, box, kind, false); };
+  back.hidden = !(kind && X.hideShow);
+  if(!kind || X.hideShow){ ov.hidden = true; ov.innerHTML = ''; box.classList.remove('tbx-showing'); return; }
+  const html = tbxPresentHTML(X, kind); if(!html){ ov.hidden = true; return; }
+  ov.innerHTML = html + '<button type="button" class="tbx-sh-back">See the bracket</button>';
+  ov.hidden = false; box.classList.add('tbx-showing');
+  ov.querySelector('.tbx-sh-back').onclick = () => { X.hideShow = true; tbxPresent(X, box, kind, false); };
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!anim || reduce || !ov.animate) return;
+  const A = (el, fr, o) => el ? el.animate(fr, Object.assign({ fill:'backwards', easing:'cubic-bezier(.2,.8,.2,1)' }, o)).finished.catch(() => {}) : Promise.resolve();
+  const q = s => ov.querySelector(s), fcs = ov.querySelectorAll('.tbx-fc');
+  if(kind === 'title'){
+    const keep = X.titleW === 1, win = fcs[keep ? 1 : 0], lose = fcs[keep ? 0 : 1];
+    await Promise.all([A(win, [{ transform:'scale(1)' }, { transform:'scale(1.12)' }, { transform:'scale(1)' }], { duration:700 }), A(lose, [{ transform:'none' }, { transform:'translateY(24px)' }, { transform:'none' }], { duration:700 })]);
+    await Promise.all([A(q('.tbx-rays'), [{ opacity:0 }, { opacity:1 }], { duration:900 }), A(q('.tbx-ban'), [{ transform:'scale(.6)', opacity:0 }, { transform:'scale(1)', opacity:1 }], { duration:500, easing:'cubic-bezier(.3,1.4,.5,1)' })]);
+    return;
+  }
+  await A(ov, [{ opacity:0 }, { opacity:1 }], { duration:500 });
+  if(kind === 'vs'){
+    await Promise.all([A(fcs[0], [{ transform:'translateX(-70vw)' }, { transform:'none' }], { duration:700 }), A(fcs[1], [{ transform:'translateX(70vw)' }, { transform:'none' }], { duration:700 })]);
+    await A(q('.tbx-vs'), [{ transform:'skewX(-8deg) scale(3)', opacity:0 }, { transform:'skewX(-8deg) scale(1)', opacity:1 }], { duration:380, easing:'cubic-bezier(.3,1.4,.5,1)' });
+    await A(q('.tbx-ban'), [{ opacity:0 }, { opacity:1 }], { duration:400 });
+  } else {
+    await A(fcs[0], [{ transform:'scale(.4)', opacity:0 }, { transform:'scale(1)', opacity:1 }], { duration:650, easing:'cubic-bezier(.3,1.4,.5,1)' });
+    await Promise.all([A(q('.tbx-rays'), [{ opacity:0 }, { opacity:1 }], { duration:900 }), A(q('.tbx-ban'), [{ transform:'translateY(16px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:500 })]);
+  }
+}
+
+/* ---------- the fan view for double elimination: a map you can drag and zoom ---------- */
+function tbxMount2(host, t, opts){
+  opts = opts || {};
+  if(host._tbx && host._tbx.destroy) host._tbx.destroy();
+  const D = tbxPlan2((t.entrants || []).length);
+  if(!D){ host.innerHTML = ''; host._tbx = null; return null; }
+  const L = tbxLayout2(D), Q = TB2.Q, h = Q / 2, N = D.N, mid = L.mid;
+  const tags = t.entrant_kind === 'tags';
+  const ents = (t.entrants || []).map((e, i) => ({ name:e.name || ('Entrant ' + (i + 1)), image:e.image || '', color:tbxColor(t, i), members:Array.isArray(e.members) ? e.members : [], tags }));
+  const champ = t.champion && t.champion.name ? { name:t.champion.name, image:t.champion.image || '', color:'#E9B949' } : null;
+  const X = { t, D, opts, ents, champ, log:[], cursor:0, busy:false, dead:false, V:{ x:0, y:0, s:1 }, hideShow:false };
+  host._tbx = X;
+  const full = tbxResults2(t, D, opts.info); X.full = full;
+  X.log = tbxKeys2(D, !!champ).filter(k => full[k] != null).map(k => ({ key:k, w:full[k] }));
+  host.innerHTML = `<section class="tbx tbx2" aria-label="Tournament bracket">
+    <div class="tbx-head"><div><div class="tbx-kicker">Tournament, double elimination</div><div class="tbx-name">${tbxEsc(t.name)}</div><div class="tbx-sub" data-r="sub"></div></div>
+      <div class="tbx-next"><span>Up next</span><b data-r="next"></b></div></div>
+    <div class="tbx2-how"><div class="m"><b>Main bracket</b>Everyone starts here, on top.</div><div class="l"><b>Losers bracket</b>Lose once and you drop down here. Lose twice and you're out.</div><div class="g"><b>Grand Final</b>The main bracket winner faces the losers bracket winner in the middle.${champ ? ' The winner then faces the champion.' : ''}</div></div>
+    ${opts.cardEl ? `<div class="tbx-tabs" role="tablist"><button type="button" class="on" data-tab="bracket" role="tab" aria-selected="true">Bracket</button><button type="button" data-tab="card" role="tab" aria-selected="false">Match card</button></div>` : ''}
+    <div class="tbx-box" data-r="box">
+      <div class="tbx-mapbar"><button type="button" data-r="zout" aria-label="Zoom out">&minus;</button><button type="button" data-r="zin" aria-label="Zoom in">+</button><button type="button" data-r="fit">Whole map</button><button type="button" data-r="jm">Main</button><button type="button" data-r="jg">Grand Final</button><button type="button" data-r="jl">Losers</button></div>
+      <div class="tbx-map" data-r="map"><div class="tbx2-stage" data-r="stage"></div><div class="tbx-maphint">Drag to move. Scroll or pinch to zoom.</div></div>
+      <div class="tbx-replay"><button type="button" data-r="prev">&#8249; Previous match</button><span data-r="step"></span><button type="button" data-r="nextb">Next match &#8250;</button><button type="button" data-r="live">Jump to live</button></div></div>
+    ${!opts.preview && ['open', 'closed', 'settled'].includes(t.winner_bets) ? '<div class="tbx-wb" data-r="wb"></div>' : ''}
+    ${opts.preview ? `<div class="tbx-demo"><h4>Preview only: pick test winners</h4><p>Nothing here is saved. Use it to check the bracket and the animation before fans see it.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="go" data-r="auto">Play out the next round</button><button type="button" data-r="reset">Back to the real results</button></div><div class="rows" data-r="ready"></div></div>` : ''}
+  </section>`;
+  const $ = r => host.querySelector('[data-r="' + r + '"]');
+  const stage = $('stage'), map = $('map'), box = $('box');
+  stage.style.width = L.W + 'px'; stage.style.height = L.H + 'px';
+  const resAt = k => { const r = {}; X.log.slice(0, k).forEach(s => { r[s.key] = s.w; }); return r; };
+  const live = () => X.cursor === X.log.length;
+  const occ = (res, nd) => tbxOcc2(D, res, nd);
+  /* where each square sits after these results */
+  const tokens = res => {
+    const out = [];
+    const walk = (start, e) => {
+      let pos = start; const chain = [start];
+      for(let p = N[pos].parent; p != null && res[N[p].key] != null && occ(res, N[p]) === e; p = N[p].parent){ pos = p; chain.push(p); }
+      const p = N[pos].parent, lost = p != null && res[N[p].key] != null && occ(res, N[p]) !== e;
+      return { pos, chain, lost };
+    };
+    N.filter(x => x.leaf && !x.arrival).forEach(lf => out.push(Object.assign({ e:lf.ent, br:'w', start:lf.id }, walk(lf.id, lf.ent))));
+    N.filter(x => x.arrival).forEach(a => { const e = occ(res, a); if(e != null) out.push(Object.assign({ e, br:'l', start:a.id }, walk(a.id, e))); });
+    return out;
+  };
+  const pts = a => a.map(q => q.x.toFixed(1) + ',' + q.y.toFixed(1)).join(' ');
+  const route = nd => tbxRoute2(D, L, nd);
+  const approach = nd => { const r = route(nd); return N[nd.parent].special === 'C' ? r : r.slice(0, -1); };
+  const centre = nd => ({ x:nd.x, y:nd.special === 'C' ? nd.y - 4 : nd.y });
+  const nameOf = e => e === 'champ' ? champ.name : ents[e].name;
+
+  const draw = () => {
+    const res = resAt(X.cursor), toks = tokens(res);
+    let svg = '', html = '';
+    html += `<div class="tbx2-band m" style="left:12px;top:12px;width:${L.W - 24}px;height:${L.wBot + 18}px"></div>`;
+    html += `<div class="tbx2-band l" style="left:12px;top:${L.lTop - 150}px;width:${L.W - 24}px;height:${L.H - L.lTop + 138}px"></div>`;
+    html += `<div class="tbx2-bt m" style="left:40px;top:30px"><b>Main bracket</b><span>Everyone starts here</span></div>`;
+    html += `<div class="tbx2-bt l" style="left:40px;top:${L.lTop - 132}px"><b>Losers bracket</b><span>Lose once and you drop here. Lose twice and you're out.</span></div>`;
+    const seen = {};
+    N.filter(x => !x.leaf && x.br !== 'c' && !x.special && x.key !== 'lsf' && x !== D.W).forEach(x => {
+      const k = x.br + Math.round(x.x); if(seen[k]) return; seen[k] = 1;
+      const lab = x.br === 'w' ? (x.round === D.R - 1 ? 'Semifinal' : x.round === D.R - 2 ? 'Quarterfinal' : 'Round ' + x.round) : 'Round ' + x.col;
+      html += `<div class="tbx2-colh ${x.br === 'w' ? 'm' : 'l'}" style="left:${x.x}px;top:${(x.br === 'w' ? L.wTop : L.lTop) - 36}px">${lab}</div>`;
+    });
+    html += `<div class="tbx2-colh m" style="left:${mid}px;top:${D.W.y - h - 34}px">Main final</div>`;
+    if(D.Ml.key === 'lsf') html += `<div class="tbx2-colh l" style="left:${mid}px;top:${D.Ml.y + h + 12}px">Losers semifinal</div>`;
+    N.forEach(nd => {
+      if(nd.parent == null) return;
+      const p = N[nd.parent], who = occ(res, nd), pw = res[p.key] != null ? occ(res, p) : null;
+      svg += `<polyline points="${pts(route(nd))}" class="b"/>`;
+      if(pw != null && who === pw) svg += `<polyline points="${pts(route(nd))}" stroke="${ents[who].color}" class="lit"/>`;
+      else if(pw != null && who != null) svg += `<polyline points="${pts(approach(nd))}" stroke="${ents[who].color}" class="dim"/>`;
+      else if(who != null) svg += `<polyline points="${pts(approach(nd))}" stroke="${ents[who].color}" class="glow"/><polyline points="${pts(approach(nd))}" stroke="${ents[who].color}" class="lit"/>`;
+    });
+    N.filter(x => !x.leaf && x.special !== 'C').forEach(x => { html += `<div class="tbx2-slot sock" style="left:${x.x}px;top:${x.y}px"></div>`; });
+    N.filter(x => x.leaf).forEach(lf => {
+      html += `<div class="tbx2-slot${lf.arrival ? ' arr' : ''}" style="left:${lf.x}px;top:${lf.y}px"></div>`;
+      const right = lf.hs === 1 || lf === D.Bn, nx = right ? lf.x + h + 12 : lf.x - h - 12 - TB2.NW;
+      if(lf.arrival){
+        const e = occ(res, lf), from = lf === D.Bn ? 'Lost the main final' : 'Lost in main ' + (lf.from === D.R - 1 ? 'semifinal' : 'round ' + lf.from);
+        const lostHere = e != null && toks.some(tk => tk.br === 'l' && tk.e === e && tk.lost);
+        html += `<div class="tbx2-nm${right ? '' : ' r'}${lostHere ? ' out' : ''}" style="left:${nx}px;top:${lf.y}px">${e != null ? `<b>${tbxEsc(ents[e].name)}</b>` : ''}<i>${from}</i></div>`;
+      } else {
+        const tk = toks.find(x => x.br === 'w' && x.e === lf.ent);
+        html += `<div class="tbx2-nm${right ? '' : ' r'}${tk && tk.lost ? ' out ghost' : ''}" style="left:${nx}px;top:${lf.y}px"><b>${tbxEsc(ents[lf.ent].name)}</b><i>Seed ${lf.ent + 1}</i></div>`;
+      }
+    });
+    const wW = res[D.W.key] != null ? occ(res, D.W) : null, wS = res.lf != null ? occ(res, D.S) : null, wC = res.gf != null ? occ(res, D.C) : null;
+    html += `<div class="tbx2-lbl" style="left:${mid + 16}px;top:${D.W.y + h + 36}px"><b class="m">Main bracket winner</b>${wW != null ? tbxEsc(ents[wW].name) : 'To be decided'}</div>`;
+    html += `<div class="tbx2-lbl" style="left:${mid + h + 16}px;top:${D.S.y - 22}px"><b class="l">Losers bracket winner</b>${wS != null ? tbxEsc(ents[wS].name) : 'To be decided'}</div>`;
+    html += `<div class="tbx2-lbl" style="left:${mid - 190 - TB2.NW}px;width:${TB2.NW + 166}px;text-align:right;top:${L.Jy - 22}px;white-space:normal"><b class="l">Losers final</b>Losers bracket winner vs the main final loser</div>`;
+    const C = D.C, GW = TB2.GFW, GH = TB2.GFH;
+    html += `<div class="tbx2-gf" style="left:${C.x - GW / 2}px;top:${C.y - GH / 2}px;width:${GW}px;height:${GH}px"><div class="t">Grand Final</div><div class="tbx2-slot" style="left:${GW / 2}px;top:${GH / 2 - 4}px;border-color:#6b5a2a"></div><div class="w">${wC != null ? `Tournament winner<br><b>${tbxEsc(ents[wC].name)}</b>` : (champ ? 'Winner faces the champion' : 'Tournament winner')}</div></div>`;
+    if(champ){
+      const cx = C.x + GW / 2 + 150, cy = C.y - 4, done = res.title != null;
+      svg += `<polyline points="${C.x + GW / 2},${cy} ${cx - h},${cy}" class="cl"/>`;
+      html += `<div class="tbx2-lbl" style="left:${cx - 90}px;width:180px;text-align:center;top:${cy - h - 52}px"><b class="g">Champion waiting</b>${tbxEsc(t.title_name || '')}</div>`;
+      html += `<div class="tbx2-slot" style="left:${cx}px;top:${cy}px;border-color:#6b5a2a"></div>`;
+      html += `<div class="tbx2-tok ${done && res.title === 0 ? 'out' : 'champ'}" title="${tbxEsc(champ.name)}" style="left:${cx}px;top:${cy}px;border-color:#E9B949;background:${tbxFill('#E9B949')}">${tbxTokHTML(champ, Q)}</div>`;
+      html += `<div class="tbx2-lbl" style="left:${cx - 90}px;width:180px;text-align:center;top:${cy + h + 10}px"><b>${tbxEsc(champ.name)}</b>${done ? (res.title === 1 ? 'Still champion' : 'Lost the title') : 'Champion'}</div>`;
+    }
+    toks.forEach(tk => {
+      const nd = N[tk.pos], en = ents[tk.e];
+      const titleLost = champ && res.title === 1 && nd.special === 'C';
+      const cls = tk.lost ? (tk.br === 'w' ? ' ghost' : ' out') : (titleLost ? ' out' : nd.special === 'C' ? ' champ' : !nd.leaf ? (tk.br === 'w' ? ' gm' : ' gl') : '');
+      const at = tk.lost ? N[tk.start] : nd, c = centre(at);
+      html += `<div class="tbx2-tok${cls}" data-e="${tk.e}" data-br="${tk.br}" title="${tbxEsc(en.name)}" style="left:${c.x}px;top:${c.y}px;border-color:${en.color};background:${tbxFill(en.color)}">${tbxTokHTML(en, Q)}</div>`;
+    });
+    stage.innerHTML = `<svg width="${L.W}" height="${L.H}" class="tbx2-svg">${svg}</svg>` + html;
+    /* words and buttons */
+    $('sub').textContent = D.n + (tags ? ' teams' : ' people') + (t.title_name ? ', ' + t.title_name + ' on the line' : '');
+    const ready = readyList(res);
+    X.ready = ready;
+    const over = champ ? res.title != null : res.gf != null;
+    $('next').textContent = ready.length ? ready[0].label : over ? 'Tournament over' : 'Coming up';
+    $('step').textContent = X.log.length ? (live() ? 'Live, ' : 'Replay, ') + 'match ' + X.cursor + ' of ' + X.log.length : 'No results yet';
+    $('prev').disabled = X.cursor === 0 || X.busy; $('nextb').disabled = live() || X.busy; $('live').disabled = live() || X.busy;
+    if(opts.preview){
+      $('ready').innerHTML = live() ? ready.map((r, i) => `<div class="row"><b>${tbxEsc(r.label)}</b>${r.kids.map((e, s) => `<button type="button" data-pick="${i}:${s}">${tbxEsc(nameOf(e))} wins</button>`).join('')}</div>`).join('') || '<p>No matches waiting.</p>' : '<p>You are watching a replay. Press Jump to live to pick more test winners.</p>';
+    }
+    X.finalist = wC; X.titleW = res.title;
+    const kind = res.gf == null ? null : !champ ? 'crown' : res.title != null ? 'title' : 'vs';
+    X.kind = kind;
+    if(!X.animating) tbxPresent(X, box, kind, false);
+  };
+  const readyList = res => {
+    const out = [];
+    D.keys.forEach(key => {
+      if(res[key] != null) return;
+      const m = D.byKey[key], kids = m.kids.map(k => occ(res, N[k]));
+      if(kids.every(e => e != null)) out.push({ key, label:tbxRoundName2(D, key, tags), kids });
+    });
+    if(champ && res.gf != null && res.title == null) out.push({ key:'title', label:'Title match', kids:[occ(res, D.C), 'champ'] });
+    return out;
+  };
+
+  /* one result, animated */
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moveAlong = (el, path, ms) => {
+    if(reduce || !el || !el.animate || path.length < 2) return Promise.resolve();
+    let tot = 0; const d = [0];
+    for(let i = 1; i < path.length; i++){ tot += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y); d.push(tot); }
+    const fr = path.map((q, i) => ({ left:q.x + 'px', top:q.y + 'px', offset:tot ? d[i] / tot : i / (path.length - 1) }));
+    return el.animate(fr, { duration:(ms || Math.max(500, tot / 0.75)) / (X.speed || 1), easing:'ease-in-out', fill:'forwards' }).finished.catch(() => {});
+  };
+  const animateStep = async () => {
+    const s = X.log[X.cursor]; if(!s) return;
+    X.busy = true; X.animating = true; draw();
+    if(s.key === 'title'){
+      X.cursor++; X.animating = false; X.busy = false; draw();
+      X.animating = true; await tbxPresent(X, box, 'title', true); X.animating = false;
+      remember(); draw(); return;
+    }
+    const res0 = resAt(X.cursor), m = D.byKey[s.key];
+    const wk = m.kids[s.w], lk = m.kids[1 - s.w], we = occ(res0, N[wk]), le = occ(res0, N[lk]);
+    const brOf = id => N[id].br === 'w' ? 'w' : 'l';
+    const els = [...stage.querySelectorAll('.tbx2-tok[data-e]')];
+    const tw = els.find(x => +x.dataset.e === we && x.dataset.br === brOf(wk)), tl = els.find(x => +x.dataset.e === le && x.dataset.br === brOf(lk));
+    if(tw){ tw.style.zIndex = 9; await moveAlong(tw, [centre(N[wk]), ...route(N[wk]), centre(m)]); }
+    if(tl && !reduce){
+      const tk = tokens(res0).find(x => x.e === le && x.br === brOf(lk));
+      const back = [];
+      tk.chain.slice().reverse().forEach((id, i, a) => { back.push(centre(N[id])); if(i < a.length - 1) back.push(...route(N[a[i + 1]]).slice().reverse()); });
+      back.push(centre(N[tk.start]));
+      tl.classList.add(brOf(lk) === 'w' ? 'ghost' : 'out');
+      await moveAlong(tl, back, Math.max(450, back.length * 90));
+    }
+    X.cursor++; X.busy = false; X.animating = false;
+    const fadeIn = m.drop != null; draw(); remember();
+    if(fadeIn && !reduce){ const nt = [...stage.querySelectorAll('.tbx2-tok[data-e]')].find(x => +x.dataset.e === le && x.dataset.br === 'l'); if(nt && nt.animate) await nt.animate([{ opacity:0, transform:'scale(.6)' }, { opacity:1, transform:'scale(1)' }], { duration:550, easing:'ease-out' }).finished.catch(() => {}); }
+    if(s.key === 'gf'){ X.hideShow = false; X.animating = true; draw(); X.animating = false; await tbxPresent(X, box, champ ? 'vs' : 'crown', true); }
+  };
+  const stepFwd = async () => { if(X.busy || X.dead || live()) return; await animateStep(); };
+  const stepBack = () => { if(X.busy || !X.cursor) return; X.cursor--; X.hideShow = false; draw(); };
+  const toLive = async () => { if(X.busy) return; X.speed = 2.2; while(!X.dead && !live()){ await animateStep(); } X.speed = 1; };
+  const seenKey = 'tbxSeen:' + t.id;
+  const remember = () => { if(opts.preview) return; try{ localStorage.setItem(seenKey, String(Math.max(X.cursor, Number(localStorage.getItem(seenKey) || 0)))); }catch(e){} };
+
+  /* the map: drag, scroll, pinch, buttons */
+  const V = X.V, ptrs = new Map(); let pinch = null;
+  const apply = () => { stage.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; };
+  const clampS = s => Math.max(0.15, Math.min(2.5, s));
+  const zoomAt = (px, py, f) => { const s = clampS(V.s * f); V.x = px - (px - V.x) * s / V.s; V.y = py - (py - V.y) * s / V.s; V.s = s; apply(); };
+  const glide = fn => { stage.classList.add('glide'); fn(); apply(); setTimeout(() => stage.classList.remove('glide'), 600); };
+  const jump = (y0, y1) => { const r = map.getBoundingClientRect(); if(!r.width) return; V.s = clampS(Math.min(r.width / L.W, r.height / (y1 - y0)) * 0.97); V.x = (r.width - L.W * V.s) / 2; V.y = r.height / 2 - ((y0 + y1) / 2) * V.s; };
+  const fit = () => jump(0, L.H);
+  map.addEventListener('wheel', ev => { if(box.classList.contains('tbx-showing')) return; ev.preventDefault(); const r = map.getBoundingClientRect(); zoomAt(ev.clientX - r.left, ev.clientY - r.top, Math.exp(-ev.deltaY * 0.0015)); }, { passive:false });
+  map.addEventListener('pointerdown', ev => { if(ev.target.closest('button')) return; map.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, { x:ev.clientX, y:ev.clientY }); map.classList.add('drag');
+    if(ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch = { d:Math.hypot(a.x - b.x, a.y - b.y) }; } });
+  map.addEventListener('pointermove', ev => {
+    if(!ptrs.has(ev.pointerId)) return;
+    const prev = ptrs.get(ev.pointerId), cur = { x:ev.clientX, y:ev.clientY }; ptrs.set(ev.pointerId, cur);
+    if(ptrs.size === 2 && pinch){ const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = map.getBoundingClientRect(); zoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, d / pinch.d); pinch.d = d; return; }
+    V.x += cur.x - prev.x; V.y += cur.y - prev.y; apply(); });
+  const up = ev => { ptrs.delete(ev.pointerId); if(ptrs.size < 2) pinch = null; if(!ptrs.size) map.classList.remove('drag'); };
+  map.addEventListener('pointerup', up); map.addEventListener('pointercancel', up);
+  const zc = f => { const r = map.getBoundingClientRect(); glide(() => zoomAt(r.width / 2, r.height / 2, f)); };
+  $('zin').onclick = () => zc(1.35); $('zout').onclick = () => zc(1 / 1.35); $('fit').onclick = () => glide(fit);
+  $('jm').onclick = () => glide(() => jump(0, L.wBot + 30));
+  $('jg').onclick = () => glide(() => jump(D.W.y - 40, L.Jy + 60));
+  $('jl').onclick = () => glide(() => jump(L.lTop - 160, L.H));
+  let firstFit = false;
+  const ro = window.ResizeObserver ? new ResizeObserver(() => { if(!firstFit && map.clientWidth){ firstFit = true; fit(); if(V.s < 0.42) jump(0, L.wBot + 30); apply(); } }) : null;
+  if(ro) ro.observe(map); else { fit(); apply(); }
+
+  $('prev').onclick = stepBack; $('nextb').onclick = stepFwd; $('live').onclick = toLive;
+  host.querySelectorAll('.tbx-tabs button').forEach(b => b.onclick = () => {
+    const card = b.dataset.tab === 'card';
+    host.querySelectorAll('.tbx-tabs button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+    box.style.display = card ? 'none' : '';
+    if(opts.cardEl) opts.cardEl.style.display = card ? '' : 'none';
+  });
+  if(opts.cardEl) opts.cardEl.style.display = 'none';
+  if(opts.preview){
+    $('ready').onclick = ev => { const b = ev.target.closest('[data-pick]'); if(!b || X.busy || !live()) return; const [i, s] = b.dataset.pick.split(':').map(Number); const r = X.ready[i]; if(!r) return; X.log.push({ key:r.key, w:s }); stepFwd(); };
+    $('auto').onclick = async () => {
+      if(X.busy || !live()) return;
+      const list = (X.ready || []).slice(); if(!list.length) return;
+      for(const r of list){ if(X.dead) return; X.log.push({ key:r.key, w:Math.floor(Math.random() * r.kids.length) }); await stepFwd(); }
+    };
+    $('reset').onclick = () => tbxMount(host, t, opts);
+  }
+  let seen = X.log.length;
+  if(!opts.preview){ try{ const s = localStorage.getItem(seenKey); seen = s == null ? X.log.length : Math.min(X.log.length, Number(s) || 0); }catch(e){} }
+  X.cursor = seen;
+  if(seen === X.log.length) remember();
+  X.hideShow = !opts.preview && seen === X.log.length;   /* returning fans see the bracket first, with a button for the final screen */
+  draw();
+  if(X.cursor < X.log.length) setTimeout(() => { if(!X.dead) toLive(); }, 700);
+  X.destroy = () => { X.dead = true; if(ro) ro.disconnect(); };
+  if($('wb')) tbxWinnerBet($('wb'), X);
+  return X;
+}
+/* who can still win: for the tournament winner bet */
+function tbxAlive2(X){
+  const D = X.D, full = X.full, out = {};
+  tbxKeys2(D, !!X.champ).forEach(key => {
+    const w = full[key]; if(w == null) return;
+    if(key === 'title'){ if(w === 0) out.champ = true; else { const f = tbxOcc2(D, full, D.C); if(f != null) out[f] = true; } return; }
+    const m = D.byKey[key]; if(m.br === 'w') return;      /* a main bracket loss only drops you down */
+    const le = tbxOcc2(D, full, D.N[m.kids[1 - w]]); if(le != null) out[le] = true;
+  });
+  const picks = X.ents.map((e, i) => i).filter(i => !out[i]);
+  if(X.champ && !out.champ) picks.push(-1);
+  return picks;
+}
+
+/* ---------- one list of a tournament's matches, for either format ----------
+   [{ key, label, kids:[entrant number | 'champ' | null], w, stage }]
+   stage: 'final' (deciding match), 'sf', 'qf', 'early', 'losers', 'title' */
+function tbxShape(t){ const n = (t.entrants || []).length; return t.format === 'double' ? tbxPlan2(n) : tbxPlan(n, t.uneven); }
+function tbxAllResults(t, info){ const S = tbxShape(t); if(!S) return {}; return S.double ? tbxResults2(t, S, info) : tbxResults(t, S, info); }
+function tbxMatchList(t, info){
+  const S = tbxShape(t); if(!S) return [];
+  const champ = !!(t.champion && t.champion.name), tags = t.entrant_kind === 'tags', out = [];
+  if(S.double){
+    tbxLayout2(S);
+    const res = tbxResults2(t, S, info);
+    tbxKeys2(S, champ).forEach(key => {
+      let kids, stage;
+      if(key === 'title'){ kids = [tbxOcc2(S, res, S.C), 'champ']; stage = 'title'; }
+      else { const m = S.byKey[key]; kids = m.kids.map(k => tbxOcc2(S, res, S.N[k]));
+        stage = key === 'gf' ? 'final' : m.br === 'l' ? 'losers' : m.round >= S.R - 1 ? 'sf' : m.round === S.R - 2 ? 'qf' : 'early'; }
+      out.push({ key, label:tbxRoundName2(S, key, tags), kids, w:res[key], stage, group:key === 'title' ? 'Title match' : key === 'gf' ? 'Grand Final' : S.byKey[key].br === 'w' ? 'Main bracket' : 'Losers bracket' });
+    });
+    return out;
+  }
+  const P = S, res = tbxResults(t, P, info);
+  tbxKeys(P, champ).forEach(key => {
+    let kids, stage, label;
+    if(key === 'title'){ kids = [tbxEnt(P, res, P.L, 0), 'champ']; stage = 'title'; label = 'Title match'; }
+    else { const [k, j] = key.split('-').map(Number); kids = P.levels[k][j].kids.map(ci => tbxEnt(P, res, k - 1, ci)); label = tbxRoundName(P, k, j, tags);
+      stage = k === P.L ? 'final' : k === P.L - 1 ? 'sf' : k === P.L - 2 ? 'qf' : 'early'; }
+    out.push({ key, label, kids, w:res[key], stage, group:label.replace(/ \d+.*$/, '').replace(/,.*$/, '') });
+  });
+  return out;
+}
+function tbxFinalKey(t){ const S = tbxShape(t); if(!S) return null; if(t.champion && t.champion.name) return 'title'; return S.double ? 'gf' : S.L + '-0'; }
+/* who won the whole thing: entrant number, -1 for the champion, or null */
+function tbxWinnerOf(t, info){
+  const S = tbxShape(t); if(!S) return null;
+  const res = S.double ? tbxResults2(t, S, info) : tbxResults(t, S, info);
+  const fin = S.double ? (res.gf == null ? null : tbxOcc2(S, res, S.C)) : (res[S.L + '-0'] == null ? null : tbxEnt(S, res, S.L, 0));
+  if(t.champion && t.champion.name){ if(res.title == null) return null; return res.title === 0 ? fin : -1; }
+  return fin;
+}
+
+/* ===================== RECORDS AND POINTS RULES =====================
+   t.rules = {
+     rec:    'normal'   count on normal win/loss records
+             'none'     just for fun, not counted anywhere
+             'separate' kept as its own tournament record (only the admin / owner sees it)
+     pts:    'none' | 'normal' (like any match) | 'custom'
+     per:    points for each round won (custom)
+     from:   'all' | 'qf' | 'sf' | 'final'   which rounds give points (custom)
+     bonus:  extra points for winning the whole tournament (custom)
+     loss:   points taken away for a tournament loss, never below 0 (custom)
+     max:    most points anyone can earn from this one tournament ('' = no limit)
+     hold:   most contender points anyone can hold (WCA, default 3)
+     ladder: 'none' | 'normal' | 'winner'   (promotions ranked by ladder)
+     up:     spots the tournament winner moves up when ladder = 'winner'
+   }
+   Every tournament match stays linked to the tournament, so these can be changed later. */
+const TBR_DEF = { rec:'normal', pts:'none', per:1, from:'all', bonus:0, loss:0, max:'', hold:3, ladder:'none', up:1 };
+function tbxRules(t){
+  const r = Object.assign({}, TBR_DEF, (t && t.rules && typeof t.rules === 'object') ? t.rules : {});
+  if(!(t && t.rules && t.rules.rec)) r.rec = t && t.counts_records === false ? 'none' : 'normal';
+  if(!(t && t.rules && t.rules.pts)) r.pts = t && t.contender_points ? 'normal' : 'none';
+  if(!['normal', 'none', 'separate'].includes(r.rec)) r.rec = 'normal';
+  if(!['none', 'normal', 'custom'].includes(r.pts)) r.pts = 'none';
+  if(!['all', 'qf', 'sf', 'final'].includes(r.from)) r.from = 'all';
+  if(!['none', 'normal', 'winner'].includes(r.ladder)) r.ladder = 'none';
+  const int = (v, d, lo, hi) => { const n = Math.round(Number(v)); return (v === '' || v == null || !isFinite(n)) ? d : Math.max(lo, Math.min(hi, n)); };
+  r.per = int(r.per, 1, 0, 99); r.bonus = int(r.bonus, 0, 0, 99); r.loss = int(r.loss, 0, 0, 99); r.hold = int(r.hold, 3, 1, 999); r.up = int(r.up, 1, 0, 99);
+  r.max = (r.max === '' || r.max == null) ? '' : int(r.max, '', 0, 999);
+  return r;
+}
+/* does a won match at this stage give custom points? */
+function tbxStageOk(stage, from){
+  if(stage === 'title') return false;
+  if(from === 'all') return true;
+  const rank = { early:0, losers:0, qf:1, sf:2, final:3 }, need = { qf:1, sf:2, final:3 }[from];
+  return (rank[stage] || 0) >= need;
+}
+/* custom points, match by match: key -> { win:n, loss:n } for whoever won / lost it, following the bracket's results */
+function tbxAwards(t, info){
+  const R = tbxRules(t), list = tbxMatchList(t, info), fk = tbxFinalKey(t), finalPlay = (t.champion && t.champion.name) ? (t.format === 'double' ? 'gf' : null) : fk;
+  const S = tbxShape(t), deciding = S ? (S.double ? 'gf' : S.L + '-0') : null;
+  const earned = {}, out = {};
+  list.forEach(m => {
+    if(R.pts !== 'custom'){ out[m.key] = { win:0, loss:0 }; return; }
+    let win = tbxStageOk(m.stage, R.from) ? R.per : 0;
+    if(m.key === deciding) win += R.bonus;
+    const wEnt = m.w != null ? m.kids[m.w] : null;
+    if(R.max !== '' && wEnt != null && wEnt !== 'champ'){ const so = earned[wEnt] || 0; win = Math.max(0, Math.min(win, R.max - so)); earned[wEnt] = so + win; }
+    out[m.key] = { win, loss:m.stage === 'title' ? 0 : R.loss, w:m.w, kids:m.kids };
+  });
+  return out;
+}
+/* what one plain example looks like, for the settings screen */
+function tbxRulesExample(t, R){
+  const n = Math.max(2, (t.entrants || []).length || 8);
+  const tt = Object.assign({}, t, { rules:R, entrants:Array.from({ length:n }, (_, i) => ({ name:'#' + (i + 1) })), links:{}, manual:{} });
+  const list = tbxMatchList(tt, {}).filter(m => m.key !== 'title' && m.stage !== 'losers');
+  const stages = []; list.forEach(m => { if(!stages.includes(m.stage)) stages.push(m.stage); });
+  const won = stages.slice(0, Math.max(1, stages.length - 1));   /* wins every round, loses the last one */
+  let pts = 0; won.forEach(st => { if(tbxStageOk(st, R.from)) pts += R.per; });
+  if(R.max !== '') pts = Math.min(pts, R.max);
+  const lost = R.loss;
+  const champPts = Math.min(R.max === '' ? Infinity : R.max, stages.reduce((a, st) => a + (tbxStageOk(st, R.from) ? R.per : 0), 0) + R.bonus);
+  return `Example: someone who wins ${won.length} round${won.length === 1 ? '' : 's'} and then loses gets ${pts ? '+' + pts : 'no'} point${pts === 1 ? '' : 's'}${lost ? ', then loses ' + lost + ' for the loss (never below 0)' : ''}. The tournament winner gets ${champPts ? '+' + champPts : 'no points'}.`;
+}
+/* WCA Show Results: how to record one tournament match. win = the card's winning side */
+function tbxWcaArgs(t, matchId, info, sides, winSide){
+  const R = tbxRules(t), key = Object.keys(t.links || {}).find(k => t.links[k] && String(t.links[k].match_id) === String(matchId));
+  const out = { rec:R.rec === 'normal', points:R.pts !== 'none', win:1, loss:0, hold:R.hold, key };
+  if(R.pts === 'custom' && key){
+    const list = tbxMatchList(t, info), m = list.find(x => x.key === key);
+    if(m && m.kids.every(e => e != null)){
+      const kid = tbxKidFromSide(t, m.kids, sides, winSide);
+      const tm = Object.assign({}, t, { manual:Object.assign({}, t.manual, { [key]:kid }) });
+      const aw = tbxAwards(tm, info)[key] || { win:0, loss:0 };
+      out.win = aw.win; out.loss = aw.loss;
+    } else { out.win = R.per; out.loss = R.loss; }
+  }
+  if(R.pts === 'none'){ out.win = 0; out.loss = 0; }
+  return out;
+}
+/* promotions: how each tournament match changes ranking points and the ladder
+   -> { [promotion_matches id]: { rec, pts, win, loss, ladder, up, final } } */
+function tbxPromoAdjust(tourns, infoAll){
+  const out = {};
+  (tourns || []).forEach(t => {
+    const R = tbxRules(t), aw = tbxAwards(t, infoAll), S = tbxShape(t); if(!S) return;
+    const deciding = S.double ? 'gf' : S.L + '-0';
+    Object.keys(t.links || {}).forEach(key => {
+      const l = t.links[key]; if(!l || l.match_id == null) return;
+      const a = aw[key] || { win:0, loss:0 };
+      out[String(l.match_id)] = { rec:R.rec, pts:R.pts, win:a.win, loss:a.loss, ladder:R.ladder, up:R.up, final:key === deciding, tid:t.id };
+    });
+  });
+  return out;
+}
+/* the separate tournament record: wins and losses inside tournaments, per name */
+function tbxTourneyRecord(list){
+  const rec = {};
+  list.forEach(({ t, info }) => {
+    tbxMatchList(t, info).forEach(m => {
+      if(m.w == null || m.kids.some(e => e == null)) return;
+      m.kids.forEach((e, i) => {
+        const nm = e === 'champ' ? (t.champion || {}).name : ((t.entrants || [])[e] || {}).name; if(!nm) return;
+        const r = rec[nm] || (rec[nm] = { name:nm, w:0, l:0, won:0, tourn:new Set() });
+        r.tourn.add(t.id);
+        if(i === m.w) r.w++; else r.l++;
+      });
+    });
+    const w = tbxWinnerOf(t, info);
+    if(w != null){ const nm = w === -1 ? (t.champion || {}).name : ((t.entrants || [])[w] || {}).name; if(nm && rec[nm]) rec[nm].won++; }
+  });
+  return Object.values(rec).sort((a, b) => b.won - a.won || b.w - a.w || a.l - b.l || a.name.localeCompare(b.name));
+}
+/* WCA: card match ids of tournaments set to "not counted" or "separate record" (left out of record recounts) */
+async function tbxWcaSkipSet(){
+  const S = tbxSb(), out = new Set(); if(!S) return out;
+  try{ const r = await S.from('wca_tournaments').select('links,counts_records,contender_points,rules').is('promotion_id', null);
+    (r.data || []).forEach(t => { if(tbxRules(t).rec !== 'normal') Object.values(t.links || {}).forEach(l => { if(l && l.match_id != null) out.add(String(l.match_id)); }); }); }catch(e){}
+  return out;
+}
+/* promotions: a person's points with their tournament matches following each tournament's settings */
+function tbxPromoPtsFix(pts, isMe, rkm, pg){
+  const adj = rkm && rkm.adj; if(!adj || !rkm.ms) return pts;
+  let add = 0, take = 0;
+  rkm.ms.forEach(m => {
+    const a = adj[String(m.id)]; if(!a || !Array.isArray(m.sides)) return;
+    const mine = m.sides.findIndex(s => s && isMe(s)); if(mine < 0) return;
+    const res = m.winner_idx == null ? 'n' : Number(m.winner_idx) === mine ? 'w' : 'l';
+    const normal = res === 'w' ? pg.cp_w : res === 'l' ? pg.cp_l : pg.cp_nc;
+    if(a.rec === 'normal' && a.pts !== 'normal') add -= normal;
+    if(a.rec !== 'normal' && a.pts === 'normal') add += normal;
+    if(a.pts === 'custom'){ if(res === 'w') add += a.win; else if(res === 'l') take += a.loss; }
+  });
+  pts += add;
+  return take ? Math.max(0, pts - take) : pts;
+}
 /* ---------- tournament editor (WCA admin and promotion owners) ----------
    tbxEditorOpen(box, { kind:'wca'|'promo', pid, back })
-   Keeps it simple: names, colors, settings, and a plain list of the bracket's
-   matches. Each match can be put on a show's card (then its winner comes from
-   the normal results) or have its winner set by hand. Saves as you type. */
-const TBE = { box:null, kind:'wca', pid:null, back:null, list:[], cur:null, roster:[], teams:[], shows:[], info:{}, saveT:null, msg:'', msgKind:'', preview:false };
+   The tab shows the list of tournaments. Opening one takes over the whole screen,
+   one section at a time, so nothing else gets in the way. Saves as you type. */
+const TBE = { box:null, kind:'wca', pid:null, back:null, list:[], cur:null, roster:[], teams:[], shows:[], info:{}, saveT:null, msg:'', msgKind:'', sec:'setup', full:null, rk:null, page:null, busy:false };
 function tbeEsc(s){ return tbxEsc(s); }
 function tbeErr(e){ const t = String((e && e.message) || e || ''); return /wca_tournaments/.test(t) && /does not exist|schema cache|could not find/i.test(t) ? 'Tournaments are not switched on yet. Run SUPABASE_SETUP_tournaments.sql in Supabase.' : (t || 'Something went wrong.'); }
+function tbeW(){ return (typeof W === 'function') ? W() : tbxSb(); }
 async function tbxEditorOpen(box, o){
   o = o || {};
-  TBE.box = box; TBE.kind = o.kind === 'promo' ? 'promo' : 'wca'; TBE.pid = o.pid != null ? Number(o.pid) : null; TBE.back = o.back || null; TBE.cur = null; TBE.preview = false;
+  TBE.box = box; TBE.kind = o.kind === 'promo' ? 'promo' : 'wca'; TBE.pid = o.pid != null ? Number(o.pid) : null; TBE.back = o.back || null; TBE.cur = null;
   box.innerHTML = '<div class="tbe"><p class="note">Loading tournaments…</p></div>';
   const S = tbxSb();
   if(!S){ box.innerHTML = '<div class="tbe"><p class="note">Sign in first.</p></div>'; return; }
@@ -27188,132 +27962,257 @@ async function tbxEditorOpen(box, o){
     TBE.roster = ((rr && rr.data) || []).filter(p => p.is_active !== false).map(p => ({ id:p.id, name:p.name, image:TBE.kind === 'promo' ? String(((p.details || {}).avatar_url) || ((p.details || {}).portrait_url) || '') : (p.avatar_url || p.image_url || '') }));
     TBE.teams = ((tr && tr.data) || []).map(f => ({ id:f.id, name:f.name, color:f.color || '', members:Array.isArray(f.members) ? f.members.map(m => (m && typeof m === 'object') ? m.name : m).filter(Boolean) : [] }));
     TBE.shows = ((sr && sr.data) || []).map(e => ({ id:e.id, name:e.name || ('Show ' + e.id), date:e.event_date, done:TBE.kind === 'promo' ? e.status === 'done' : !!e.is_complete }));
-  }catch(e){ box.innerHTML = `<div class="tbe"><div class="tbe-card"><p class="tbe-msg err">${tbeEsc(tbeErr(e))}</p>${TBE.back ? '<div><button type="button" data-a="back">Back</button></div>' : ''}</div></div>`; tbeWire(); return; }
-  tbeDraw();
+    TBE.rk = null; TBE.page = null;
+    if(TBE.kind === 'promo'){
+      try{ const f = await S.from('promotion_features').select('page').eq('promotion_id', TBE.pid).maybeSingle(); const pg = (f && f.data && f.data.page) || {};
+        TBE.page = typeof pmPageOf === 'function' ? pmPageOf(pg) : pg; TBE.rk = typeof pmRkOf === 'function' ? pmRkOf(TBE.page) : null; }catch(e){}
+    }
+  }catch(e){ box.innerHTML = `<div class="tbe"><div class="tbe-card"><p class="tbe-msg err">${tbeEsc(tbeErr(e))}</p>${TBE.back ? '<div><button type="button" data-a="back">Back</button></div>' : ''}</div></div>`; tbeWireList(); return; }
+  tbeDrawList();
 }
 function tbeNew(){
-  return { id:null, promotion_id:TBE.kind === 'promo' ? TBE.pid : null, name:'', format:'single', entrant_kind:'singles', uneven:'byes', view_mode:'auto', champion:null, title_name:'', entrants:[], show_ids:[], links:{}, manual:{}, counts_records:true, contender_points:false, published:false };
+  return { id:null, promotion_id:TBE.kind === 'promo' ? TBE.pid : null, name:'', format:'single', entrant_kind:'singles', uneven:'byes', view_mode:'auto', champion:null, title_name:'', entrants:[], show_ids:[], links:{}, manual:{}, counts_records:true, contender_points:false, published:false, rules:Object.assign({}, TBR_DEF) };
 }
-function tbeSay(text, kind){ TBE.msg = text || ''; TBE.msgKind = kind || ''; const m = TBE.box && TBE.box.querySelector('[data-r="msg"]'); if(m){ m.textContent = TBE.msg; m.className = 'tbe-msg ' + TBE.msgKind; } }
+function tbeSay(text, kind){ TBE.msg = text || ''; TBE.msgKind = kind || ''; const m = TBE.full && TBE.full.querySelector('[data-r="msg"]'); if(m){ m.textContent = TBE.msg; m.className = 'tbe-msg ' + TBE.msgKind; } }
 function tbeShowName(id){ const s = TBE.shows.find(x => String(x.id) === String(id)); return s ? s.name : 'Show ' + id; }
 function tbeLocked(t){ return Object.keys(t.links || {}).length > 0 || Object.keys(t.manual || {}).length > 0; }
+const tbeOpt = (v, cur, label) => `<option value="${tbeEsc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${tbeEsc(label)}</option>`;
 
-function tbeDraw(){
+/* ---------- the list, inside the tab ---------- */
+function tbeDrawList(){
   const box = TBE.box; if(!box) return;
-  const t = TBE.cur;
-  if(!t){
-    box.innerHTML = `<div class="tbe">
-      <div class="tbe-row" style="justify-content:space-between;align-items:center">
-        <div><h3>Tournaments</h3><p class="note">Single elimination brackets, with an optional champion waiting at the top. Each match goes on a show's card like any other match.</p></div>
-        <div style="display:flex;gap:8px">${TBE.back ? '<button type="button" data-a="back">Back</button>' : ''}<button type="button" class="go" data-a="new">New tournament</button></div>
-      </div>
-      ${TBE.list.length ? `<div class="tbe-list">${TBE.list.map(x => `<button type="button" class="tbe-item" data-open="${x.id}"><b>${tbeEsc(x.name)}</b><small>${(x.entrants || []).length} ${x.entrant_kind === 'tags' ? 'teams' : 'people'}, ${x.published ? 'on the site' : 'hidden'}</small></button>`).join('')}</div>` : '<p class="note">No tournaments yet.</p>'}
-    </div>`;
-    tbeWire(); return;
-  }
-  const P = tbxPlan((t.entrants || []).length, t.uneven);
-  const locked = tbeLocked(t);
-  const tags = t.entrant_kind === 'tags';
-  const pool = tags ? TBE.teams : TBE.roster;
-  const opt = (v, cur, label) => `<option value="${tbeEsc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${tbeEsc(label)}</option>`;
-  const upcoming = TBE.shows.filter(s => !s.done || (t.show_ids || []).map(String).includes(String(s.id)));
   box.innerHTML = `<div class="tbe">
     <div class="tbe-row" style="justify-content:space-between;align-items:center">
-      <div><h3>${tbeEsc(t.name || 'New tournament')}</h3><span class="tbe-msg ${TBE.msgKind}" data-r="msg">${tbeEsc(TBE.msg || (t.id ? 'Saved as you type' : 'Give it a name to save it'))}</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-a="list">All tournaments</button><button type="button" data-a="preview">${TBE.preview ? 'Hide the fan view' : 'Preview the fan view'}</button></div>
+      <div><h3>Tournaments</h3><p class="note">Single or double elimination brackets, with an optional champion waiting at the end. Each match goes on a show's card like any other match, so a tournament can run across as many shows as you like.</p></div>
+      <div style="display:flex;gap:8px">${TBE.back ? '<button type="button" data-a="back">Back</button>' : ''}<button type="button" class="go" data-a="new">New tournament</button></div>
     </div>
-    <div data-r="pv"></div>
+    ${TBE.list.length ? `<div class="tbe-list">${TBE.list.map(x => `<button type="button" class="tbe-item" data-open="${x.id}"><b>${tbeEsc(x.name)}</b><small>${x.format === 'double' ? 'Double' : 'Single'} elimination, ${(x.entrants || []).length} ${x.entrant_kind === 'tags' ? 'teams' : 'people'}</small><small class="${x.published ? 'on' : ''}">${x.published ? 'On the site' : 'Hidden'}</small></button>`).join('')}</div>` : '<p class="note">No tournaments yet.</p>'}
+    ${TBE.list.length ? '<div class="tbe-card"><h3>Tournament records</h3><p class="note">Only you see this. Wins and losses inside tournaments, and tournaments won, counted from every bracket above. Tournaments set to a separate record count only here.</p><div data-r="trec"><p class="note">Counting…</p></div></div>' : ''}
+  </div>`;
+  tbeWireList();
+  if(TBE.list.length) tbeTourneyRecords();
+}
+async function tbeTourneyRecords(){
+  const el = TBE.box && TBE.box.querySelector('[data-r="trec"]'); if(!el) return;
+  const all = [];
+  for(const t of TBE.list){ try{ all.push({ t, info:await tbxLoadInfo(t) }); }catch(e){} }
+  const rows = tbxTourneyRecord(all);
+  el.innerHTML = rows.length ? `<div class="tbe-scroll"><table class="tbe-table"><thead><tr><th>Name</th><th>Tournaments won</th><th>Wins</th><th>Losses</th><th>Tournaments in</th></tr></thead><tbody>${rows.map(r => `<tr><td>${tbeEsc(r.name)}</td><td>${r.won}</td><td>${r.w}</td><td>${r.l}</td><td>${r.tourn.size}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No tournament results yet.</p>';
+}
+function tbeWireList(){
+  const box = TBE.box; if(!box) return;
+  box.onclick = async ev => {
+    const b = ev.target.closest('button'); if(!b || b.disabled) return;
+    const d = b.dataset;
+    if(d.a === 'back'){ if(TBE.back) TBE.back(); return; }
+    if(d.a === 'new'){ TBE.cur = tbeNew(); TBE.info = {}; TBE.msg = ''; TBE.sec = 'setup'; tbeFullOpen(); const n = TBE.full.querySelector('[data-k="name"]'); if(n) n.focus(); return; }
+    if(d.open){ TBE.cur = JSON.parse(JSON.stringify(TBE.list.find(x => String(x.id) === d.open))); if(!TBE.cur.rules) TBE.cur.rules = tbxRules(TBE.cur); TBE.msg = ''; TBE.sec = 'setup'; TBE.info = await tbxLoadInfo(TBE.cur); tbeFullOpen(); return; }
+  };
+  box.oninput = null; box.onchange = null;
+}
 
-    <div class="tbe-card"><h3>Basics</h3>
+/* ---------- the full screen editor ---------- */
+const TBE_SECS = [['setup', 'Setup'], ['entrants', 'Entrants'], ['champion', 'Champion'], ['matches', 'Shows and rounds'], ['rules', 'Records and points'], ['bets', 'Winner bet'], ['preview', 'Preview']];
+function tbeFullOpen(){
+  if(!TBE.full){
+    TBE.full = document.createElement('div');
+    TBE.full.className = 'tbe-full tbe';
+    TBE.full.setAttribute('role', 'dialog'); TBE.full.setAttribute('aria-label', 'Tournament editor');
+    document.body.appendChild(TBE.full);
+    TBE.prevOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    tbeWire();
+  }
+  tbeDraw();
+}
+function tbeFullClose(){
+  if(TBE.full){ if(TBE.full._pv && TBE.full._pv.destroy) TBE.full._pv.destroy(); TBE.full.remove(); TBE.full = null; }
+  document.documentElement.style.overflow = TBE.prevOverflow || '';
+  TBE.cur = null; tbeDrawList();
+}
+function tbeDraw(){
+  const F = TBE.full, t = TBE.cur; if(!F || !t) return;
+  const sec = TBE.sec;
+  const hostPv = F.querySelector('[data-r="pvhost"]'); if(hostPv && hostPv._tbx && hostPv._tbx.destroy) hostPv._tbx.destroy();
+  F.innerHTML = `<div class="tbe-top">
+      <button type="button" data-a="close">&#8249; All tournaments</button>
+      <div class="tbe-top-t"><b>${tbeEsc(t.name || 'New tournament')}</b><span class="tbe-msg ${TBE.msgKind}" data-r="msg">${tbeEsc(TBE.msg || (t.id ? 'Saved as you type' : 'Give it a name to save it'))}</span></div>
+      <button type="button" class="${sec === 'preview' ? '' : 'go'}" data-sec="preview">Preview the fan view</button>
+    </div>
+    <div class="tbe-body">
+      <nav class="tbe-nav" aria-label="Tournament sections">${TBE_SECS.map((s, i) => `<button type="button" data-sec="${s[0]}" class="${sec === s[0] ? 'on' : ''}" aria-current="${sec === s[0] ? 'page' : 'false'}"><span>${i + 1}</span>${s[1]}</button>`).join('')}</nav>
+      <div class="tbe-main" data-r="main">${tbeSection(sec)}</div>
+    </div>`;
+  if(sec === 'preview') tbePreview();
+  if(sec === 'bets') tbeBoard();
+}
+function tbeSection(sec){
+  const t = TBE.cur, tags = t.entrant_kind === 'tags', locked = tbeLocked(t), dbl = t.format === 'double';
+  const n = (t.entrants || []).length;
+  if(sec === 'setup') return `<div class="tbe-card"><h3>Setup</h3>
       <div class="tbe-row">
         <label class="f">Tournament name<input type="text" data-k="name" maxlength="120" value="${tbeEsc(t.name)}"></label>
-        <label class="f">Format<select data-k="format">${opt('single', t.format, 'Single elimination')}<option value="double" disabled>Double elimination (coming next)</option></select></label>
-        <label class="f">Who enters<select data-k="entrant_kind"${locked ? ' disabled' : ''}>${opt('singles', t.entrant_kind, 'Singles')}${opt('tags', t.entrant_kind, 'Tag teams')}</select></label>
+        <label class="f">Format<select data-k="format"${locked ? ' disabled' : ''}>${tbeOpt('single', t.format, 'Single elimination')}${tbeOpt('double', t.format, 'Double elimination')}</select></label>
+        <label class="f">Who enters<select data-k="entrant_kind"${locked ? ' disabled' : ''}>${tbeOpt('singles', t.entrant_kind, 'Singles')}${tbeOpt('tags', t.entrant_kind, 'Tag teams')}</select></label>
       </div>
+      <ul class="tbe-notes">${dbl ? '<li><b>Double elimination:</b> everyone starts in the main bracket. Lose once and you drop to the losers bracket. Lose twice and you are out. The main bracket winner faces the losers bracket winner in the Grand Final, one match, no reset.</li><li>Fans see it as a map they can drag and zoom: the main bracket on top, the Grand Final in the middle, the losers bracket underneath.</li>' : '<li><b>Single elimination:</b> lose once and you are out.</li>'}
+        ${locked ? '<li>Matches are already on a card or have winners set, so the format and lineup are locked. Reset the bracket in Shows and rounds to change them.</li>' : ''}</ul>
       <div class="tbe-row">
-        <label class="f">Uneven numbers<select data-k="uneven"${locked ? ' disabled' : ''}>${opt('byes', t.uneven, 'Byes, top seeds skip a round')}${opt('triples', t.uneven, tags ? 'Tornado tags (3 teams)' : 'Triple threats')}</select></label>
-        <label class="f">Fan view<select data-k="view_mode">${opt('auto', t.view_mode, 'Auto, by size')}${opt('climb', t.view_mode, 'Climb')}${opt('side', t.view_mode, 'Two sided')}</select></label>
+        ${dbl ? '' : `<label class="f">Uneven numbers<select data-k="uneven"${locked ? ' disabled' : ''}>${tbeOpt('byes', t.uneven, 'Byes, top seeds skip a round')}${tbeOpt('triples', t.uneven, tags ? 'Tornado tags (3 teams)' : 'Triple threats')}</select></label>
+        <label class="f">Fan view<select data-k="view_mode">${tbeOpt('auto', t.view_mode, 'Auto, by size')}${tbeOpt('climb', t.view_mode, 'Climb')}${tbeOpt('side', t.view_mode, 'Two sided')}</select></label>`}
       </div>
-      <label class="chk"><input type="checkbox" data-k="published"${t.published ? ' checked' : ''}><span>Show on the site<small>Fans see the bracket on the shows below once this is on.</small></span></label>
-      <div><div class="tbe-msg" style="margin-bottom:6px">Shows it runs on (the bracket shows on each of them)</div>
-        <div class="tbe-row" style="gap:6px 16px">${upcoming.slice(0, 30).map(s => `<label class="chk"><input type="checkbox" data-show="${s.id}"${(t.show_ids || []).map(String).includes(String(s.id)) ? ' checked' : ''}><span>${tbeEsc(s.name)}${s.date ? `<small>${tbeEsc(new Date(s.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }))}</small>` : ''}</span></label>`).join('') || '<span class="note">No upcoming shows yet.</span>'}</div></div>
+      ${dbl ? '<p class="note">Uneven numbers use byes: the top seeds skip the first round.</p>' : ''}
+      <label class="chk tbe-pub"><input type="checkbox" data-k="published"${t.published ? ' checked' : ''}><span>Show on the site<small>Off: only you can see it while you set it up. On: fans see the bracket on every show it runs on. Use Preview first to check it.</small></span></label>
     </div>
+    ${t.id ? '<div class="tbe-card"><h3>Delete</h3><p class="note">Removes the tournament. Its matches stay on the show cards.</p><div><button type="button" class="bad" data-a="delete">Delete this tournament</button></div></div>' : ''}`;
 
-    <div class="tbe-card"><h3>Champion at the top</h3>
-      <p class="note">Optional. With nobody here it is a normal bracket. With a champion, the tournament winner faces them in a title match, and whoever wins goes to the top.</p>
-      <div class="tbe-row">
-        <label class="f">Waiting at the top<select data-k="champion">${opt('', t.champion ? '_' : '', 'Nobody, a normal bracket')}${(tags ? TBE.teams : TBE.roster).map(p => opt(p.name, t.champion ? t.champion.name : '', p.name)).join('')}</select></label>
-        <label class="f">Title on the line<input type="text" data-k="title_name" maxlength="80" placeholder="Optional, like Undisputed Championship" value="${tbeEsc(t.title_name || '')}"></label>
-      </div>
-    </div>
-
-    <div class="tbe-card"><h3>Records and points</h3>
-      <label class="chk"><input type="checkbox" data-k="counts_records"${t.counts_records ? ' checked' : ''}><span>Tournament matches count toward win and loss records<small>Turn off for a one time, just for fun tournament.${TBE.kind === 'wca' ? ' When off, Show Results will not record these matches.' : ''}</small></span></label>
-      <label class="chk"><input type="checkbox" data-k="contender_points"${t.contender_points ? ' checked' : ''}><span>Tournament wins earn contender points<small>${TBE.kind === 'promo' ? 'Only matters if your promotion uses contender points.' : 'When off, Show Results still records wins and losses for these matches, but no contender points change.'}</small></span></label>
-    </div>
-
-    <div class="tbe-card"><h3>${tags ? 'Teams' : 'Entrants'} and seeds</h3>
-      <p class="note">${locked ? 'Matches are already on a card or have winners set, so the lineup is locked. Press Reset the bracket below to change it.' : 'Seed 1 is at the top. Byes go to the top seeds. The color square sets each one’s frame and line color on the site.'}</p>
+  if(sec === 'entrants'){
+    const pool = tags ? TBE.teams : TBE.roster;
+    return `<div class="tbe-card"><h3>${tags ? 'Teams' : 'Entrants'} and seeds</h3>
+      <p class="note">${locked ? 'Matches are already on a card or have winners set, so the lineup is locked. Reset the bracket in Shows and rounds to change it.' : 'Seed 1 is at the top. Byes go to the top seeds. The color square sets each one’s frame and line color on the site.'}${dbl && n < 3 ? ' Double elimination needs at least 3.' : ''}</p>
       ${locked ? '' : `<div class="tbe-row"><label class="f">Add from the roster<select data-r="addSel"><option value="">Pick ${tags ? 'a team' : 'a wrestler'}</option>${pool.filter(p => !(t.entrants || []).some(e => e.name.toLowerCase() === p.name.toLowerCase())).map(p => `<option value="${tbeEsc(p.id)}">${tbeEsc(p.name)}</option>`).join('')}</select></label>
         <label class="f">Or type a name<input type="text" data-r="addTyped" maxlength="80" placeholder="Name"></label><button type="button" class="go" data-a="add">Add</button></div>`}
       <div class="tbe-ents">${(t.entrants || []).map((e, i) => `<div class="tbe-ent"><span class="seed">${i + 1}</span><input type="color" data-color="${i}" value="${tbeEsc(tbxColor(t, i))}" aria-label="Color for ${tbeEsc(e.name)}"><span class="nm">${tbeEsc(e.name)}${e.members && e.members.length ? `<small style="color:var(--tbx-muted);font-weight:500"> ${tbeEsc(e.members.join(' & '))}</small>` : ''}</span>${locked ? '' : `<button type="button" data-up="${i}" aria-label="Move up"${i ? '' : ' disabled'}>&#8593;</button><button type="button" data-down="${i}" aria-label="Move down"${i < t.entrants.length - 1 ? '' : ' disabled'}>&#8595;</button><button type="button" class="bad" data-del="${i}">Remove</button>`}</div>`).join('') || '<p class="note">Nobody added yet.</p>'}</div>
-    </div>
+    </div>`;
+  }
 
-    ${t.id ? tbeBetCardHTML(t) : ''}
+  if(sec === 'champion') return `<div class="tbe-card"><h3>Champion waiting at the end</h3>
+      <ul class="tbe-notes"><li>Optional. With nobody here it is a normal bracket, and the winner gets a Tournament winner screen.</li>
+        <li>With a champion, the tournament winner faces them in one more match. The brackets clear for a versus screen, then a New champion or Still champion screen.</li></ul>
+      <div class="tbe-row">
+        <label class="f">Waiting at the end<select data-k="champion"${locked ? ' disabled' : ''}>${tbeOpt('', t.champion ? '_' : '', 'Nobody, a normal bracket')}${(tags ? TBE.teams : TBE.roster).map(p => tbeOpt(p.name, t.champion ? t.champion.name : '', p.name)).join('')}</select></label>
+        <label class="f">Title on the line<input type="text" data-k="title_name" maxlength="80" placeholder="Optional, like Undisputed Championship" value="${tbeEsc(t.title_name || '')}"></label>
+      </div></div>`;
 
-    <div class="tbe-card"><h3>The bracket</h3>
-      ${P ? tbeBracketHTML(t, P, upcoming) : '<p class="note">Add at least two to see the bracket.</p>'}
-      ${locked ? '<div><button type="button" class="bad" data-a="resetb">Reset the bracket</button> <span class="note">Clears the card links and hand-set winners here. The matches already on show cards stay on them.</span></div>' : ''}
-    </div>
+  if(sec === 'matches'){
+    const upcoming = TBE.shows.filter(s => !s.done || (t.show_ids || []).map(String).includes(String(s.id)));
+    return `<div class="tbe-card"><h3>Shows it runs on</h3>
+        <ul class="tbe-notes"><li>A tournament can run across as many shows as you need. Tick each show it is part of. The bracket appears on all of them.</li>
+          <li>On each show's page, the bracket shows results only up to that show, so an older show never spoils a later round.</li>
+          <li>Shows with a tournament are marked on the Events calendar.</li></ul>
+        <div class="tbe-row" style="gap:6px 16px">${upcoming.slice(0, 40).map(s => `<label class="chk"><input type="checkbox" data-show="${s.id}"${(t.show_ids || []).map(String).includes(String(s.id)) ? ' checked' : ''}><span>${tbeEsc(s.name)}${s.date ? `<small>${tbeEsc(new Date(s.date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }))}</small>` : ''}</span></label>`).join('') || '<span class="note">No upcoming shows yet.</span>'}</div></div>
+      <div class="tbe-card"><h3>Rounds and matches</h3>
+        <ul class="tbe-notes"><li><b>Put on the card</b> adds the match to that show's card. Its winner then comes from ${TBE.kind === 'promo' ? 'Events' : 'Show Results'} like any match, and the bracket moves on by itself.</li>
+          <li>You can post one round per show: put a whole round on a show's card with the button beside each round, then the next round on the next show.</li>
+          <li>Or set a winner here by hand for matches that never go on a card.</li></ul>
+        ${n >= (dbl ? 3 : 2) ? tbeBracketHTML(t, upcoming) : `<p class="note">Add at least ${dbl ? 3 : 2} in Entrants to see the bracket.</p>`}
+        ${locked ? '<div><button type="button" class="bad" data-a="resetb">Reset the bracket</button> <span class="note">Clears the card links and hand-set winners here. The matches already on show cards stay on them.</span></div>' : ''}
+      </div>`;
+  }
 
-    ${t.id ? '<div><button type="button" class="bad" data-a="delete">Delete this tournament</button></div>' : ''}
-  </div>`;
-  tbeWire();
-  if(TBE.preview) tbePreview();
-  tbeBoard();
+  if(sec === 'rules') return tbeRulesHTML(t);
+  if(sec === 'bets') return t.id ? tbeBetCardHTML(t) : '<div class="tbe-card"><h3>Tournament winner bet</h3><p class="note">Give the tournament a name in Setup first, so it saves.</p></div>';
+  if(sec === 'preview') return `<div class="tbe-card"><h3>Preview the fan view</h3><p class="note">Exactly what fans will see. Pick test winners below the bracket to watch the names move and the finish screen play. Nothing here is saved.</p></div><div data-r="pvhost"></div>`;
+  return '';
 }
-function tbeBracketHTML(t, P, shows){
-  const res = tbxResults(t, P, TBE.info), tags = t.entrant_kind === 'tags';
+function tbeBracketHTML(t, shows){
+  const list = tbxMatchList(t, TBE.info), tags = t.entrant_kind === 'tags';
   const nameOf = e => e === 'champ' ? (t.champion && t.champion.name) : ((t.entrants[e] || {}).name || '?');
-  const keys = tbxKeys(P, !!(t.champion && t.champion.name));
-  let html = '', lastRound = null;
-  const showOpts = shows.map(s => `<option value="${s.id}"${(t.show_ids || []).map(String)[0] === String(s.id) ? ' selected' : ''}>${tbeEsc(s.name)}</option>`).join('');
-  keys.forEach(key => {
-    let label, kids;
-    if(key === 'title'){ label = 'Title match'; const f = tbxEnt(P, res, P.L, 0); kids = [f, 'champ']; }
-    else { const [k, j] = key.split('-').map(Number); label = tbxRoundName(P, k, j, tags); kids = P.levels[k][j].kids.map(ci => tbxEnt(P, res, k - 1, ci)); }
-    const round = label.replace(/ \d+.*$/, '').replace(/,.*$/, '');
-    if(round !== lastRound){ html += `<div class="tbe-round"><h4>${tbeEsc(round)}</h4></div>`; lastRound = round; }
-    const known = kids.every(e => e != null);
-    const w = res[key], link = (t.links || {})[key], inf = link && TBE.info[String(link.match_id)];
-    const who = kids.map((e, i) => `<span class="${w == null ? '' : w === i ? 'won' : 'lost'}">${e == null ? 'Waiting for a winner' : tbeEsc(nameOf(e))}</span>`).join('');
+  const showOpts = sel => shows.map(s => `<option value="${s.id}"${String(sel) === String(s.id) ? ' selected' : ''}>${tbeEsc(s.name)}</option>`).join('');
+  const firstShow = (t.show_ids || [])[0];
+  let html = '', lastGroup = null;
+  const groups = {};
+  list.forEach(m => { const g = m.label.replace(/ \d+$/, '').replace(/,.*$/, ''); m.g = g; (groups[g] = groups[g] || []).push(m); });
+  list.forEach(m => {
+    if(m.g !== lastGroup){
+      lastGroup = m.g;
+      const ready = groups[m.g].filter(x => !(t.links || {})[x.key] && x.w == null && x.kids.every(e => e != null));
+      html += `<div class="tbe-round"><h4>${tbeEsc(m.g)}</h4>${ready.length > 1 && shows.length ? `<div class="tbe-row" style="gap:6px;align-items:center"><select data-roundsel="${tbeEsc(m.g)}" aria-label="Show for ${tbeEsc(m.g)}">${showOpts(firstShow)}</select><button type="button" data-roundcard="${tbeEsc(m.g)}">Put all ${ready.length} on that card</button></div>` : ''}</div>`;
+    }
+    const known = m.kids.every(e => e != null), w = m.w, link = (t.links || {})[m.key], inf = link && TBE.info[String(link.match_id)];
+    const who = m.kids.map((e, i) => `<span class="${w == null ? '' : w === i ? 'won' : 'lost'}">${e == null ? 'Waiting for a winner' : tbeEsc(nameOf(e))}</span>`).join('');
     let st = '', acts = '';
     if(link){
       st = `On the card of ${tbeEsc(tbeShowName(link.event_id))}. ` + (inf ? (inf.winner != null ? 'Winner set in results.' : 'Set the winner in ' + (TBE.kind === 'promo' ? 'Events' : 'Show Results') + '.') : 'That card match was removed.');
-      acts = `<button type="button" data-unlink="${key}">Unlink</button>`;
+      acts = `<button type="button" data-unlink="${m.key}">Unlink</button>`;
     } else if(known){
       st = w != null ? 'Winner set here by hand.' : 'Ready.';
-      acts = (shows.length ? `<select data-cardsel="${key}" aria-label="Show for ${tbeEsc(label)}">${showOpts}</select><button type="button" data-card="${key}">Put on the card</button>` : '')
-        + kids.map((e, i) => `<button type="button" data-man="${key}:${i}"${w === i ? ' class="go"' : ''}>${tbeEsc(nameOf(e))} won</button>`).join('')
-        + (w != null ? `<button type="button" data-clear="${key}">Clear</button>` : '');
+      acts = (shows.length ? `<select data-cardsel="${m.key}" aria-label="Show for ${tbeEsc(m.label)}">${showOpts(firstShow)}</select><button type="button" data-card="${m.key}">Put on the card</button>` : '')
+        + m.kids.map((e, i) => `<button type="button" data-man="${m.key}:${i}"${w === i ? ' class="go"' : ''}>${tbeEsc(nameOf(e))} won</button>`).join('')
+        + (w != null ? `<button type="button" data-clear="${m.key}">Clear</button>` : '');
     } else st = 'Waiting for earlier results.';
-    html += `<div class="tbe-match"><div class="who"><b style="font-size:15px;color:var(--tbx-muted)">${tbeEsc(label)}</b>${who}<span class="st">${st}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${acts}</div></div>`;
+    html += `<div class="tbe-match"><div class="who"><b style="font-size:15px;color:var(--tbx-muted)">${tbeEsc(m.label)}</b>${who}<span class="st">${st}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${acts}</div></div>`;
   });
   return html;
 }
-function tbeWinnerPick(t){
-  const P = tbxPlan((t.entrants || []).length, t.uneven); if(!P) return null;
-  const res = tbxResults(t, P, TBE.info);
-  if(t.champion && t.champion.name){ if(res.title == null) return null; return res.title === 0 ? tbxEnt(P, res, P.L, 0) : -1; }
-  const f = res[P.L + '-0']; return f == null ? null : tbxEnt(P, res, P.L, 0);
+
+/* ---------- records and points ---------- */
+function tbeRulesHTML(t){
+  const R = tbxRules(t), wca = TBE.kind === 'wca', rk = TBE.rk, pg = TBE.page || {};
+  const pname = wca ? 'contender points' : String((rk && rk.pname) || 'points').toLowerCase();
+  const style = wca ? 'points' : (rk && rk.style) || 'record';
+  const styleWord = { record:'win and loss records', points:'points', ladder:'a ladder', hand:'your own order' }[style] || style;
+  const normalWord = wca ? `+1 for a win, up to ${R.hold}, reset by a title match` : `${pg.cp_w != null ? pg.cp_w : 3} for a win, ${pg.cp_l != null ? pg.cp_l : 0} for a loss, ${pg.cp_nc != null ? pg.cp_nc : 1} for a no contest`;
+  const num = (k, label, val, min, max, ph) => `<label class="f">${label}<input type="number" data-rule="${k}" min="${min}" max="${max}" step="1" value="${val === '' ? '' : val}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
+  const recNote = { normal:'Wins and losses count on everyone’s normal record, like any other match.', none:'Just for fun. Nothing counts on any record. The bracket still shows who won.', separate:'Not on the normal record. Kept as its own tournament record, on the Tournaments screen, that only you can see.' }[R.rec];
+  const ptsNote = { none:`Tournament matches never change anyone’s ${pname}.`, normal:`Same as any match: ${normalWord}.`, custom:'You pick exactly what each round is worth below.' }[R.pts];
+  return `<div class="tbe-card"><h3>Records</h3>
+      <label class="f">Tournament matches on the records<select data-rule="rec">${tbeOpt('normal', R.rec, 'Count them like any match')}${tbeOpt('separate', R.rec, 'Keep a separate tournament record')}${tbeOpt('none', R.rec, 'Don’t count them, just for fun')}</select></label>
+      <p class="tbe-hl">${recNote}</p>
+      <ul class="tbe-notes"><li>You can change this later. Every tournament match stays tagged as part of this tournament, so its results can always be counted again either way.</li>
+        ${wca ? '<li>WCA records are added up when you save each result in Show Results. If you change this after some matches were recorded, press <b>Recount</b> below so those matches follow the new setting.</li>' : '<li>Your records are counted fresh from your matches, so a change shows on the site right away.</li>'}</ul>
+      ${wca && t.id ? `<div class="tbe-recount"><button type="button" data-a="recount">Recount this tournament’s recorded matches</button><span class="tbe-msg" data-r="rcmsg"></span></div>` : ''}
+    </div>
+    <div class="tbe-card"><h3>${wca ? 'Contender points' : tbeEsc((rk && rk.pname) || 'Points')}</h3>
+      ${!wca && style !== 'points' ? `<p class="tbe-hl warn">Your rankings use ${styleWord}, so ${tbeEsc(pname)} don’t move anyone right now. These settings are kept in case you switch your rankings to points.</p>` : ''}
+      <label class="f">What tournament matches are worth<select data-rule="pts">${tbeOpt('none', R.pts, 'No ' + pname + ' from this tournament')}${tbeOpt('normal', R.pts, 'Same as any match')}${tbeOpt('custom', R.pts, 'Custom')}</select></label>
+      <p class="tbe-hl">${tbeEsc(ptsNote)}</p>
+      ${R.pts === 'custom' ? `<div class="tbe-row">
+          ${num('per', 'Points for each round won', R.per, 0, 99)}
+          <label class="f">Which rounds give points<select data-rule="from">${tbeOpt('all', R.from, 'Every round')}${tbeOpt('qf', R.from, 'Quarterfinals and later')}${tbeOpt('sf', R.from, 'Semifinals and later')}${tbeOpt('final', R.from, 'Only the final')}</select></label>
+          ${num('bonus', 'Bonus for winning it all', R.bonus, 0, 99)}
+        </div>
+        <div class="tbe-row">
+          ${num('loss', 'Taken away for a loss', R.loss, 0, 99)}
+          ${num('max', 'Most anyone can earn from it', R.max, 0, 999, 'No limit')}
+        </div>
+        <ul class="tbe-notes"><li>A loss never takes anyone below 0.</li>${t.format === 'double' ? '<li>In double elimination, the Grand Final counts as the final, and the main semifinals and the main final count as semifinals. Losers bracket wins only count with Every round.</li>' : ''}</ul>
+        <p class="tbe-hl" data-r="example">${tbeEsc(tbxRulesExample(t, R))}</p>` : ''}
+      ${wca && R.pts !== 'none' ? `<div class="tbe-row">${num('hold', 'Most contender points anyone can hold', R.hold, 1, 99)}</div><p class="note">WCA normally caps this at 3.</p>` : ''}
+    </div>
+    ${!wca ? `<div class="tbe-card"><h3>Ladder</h3>
+      ${style !== 'ladder' ? `<p class="tbe-hl warn">Your rankings use ${styleWord}, not a ladder, so this only matters if you switch to a ladder.</p>` : ''}
+      <label class="f">How tournament matches move people on the ladder<select data-rule="ladder">${tbeOpt('none', R.ladder, 'They don’t move anyone')}${tbeOpt('normal', R.ladder, 'Move people like any match')}${tbeOpt('winner', R.ladder, 'Only the tournament winner moves up')}</select></label>
+      ${R.ladder === 'winner' ? `<div class="tbe-row">${num('up', 'Spots the winner moves up', R.up, 0, 99)}</div>` : ''}
+      <p class="tbe-hl">${R.ladder === 'none' ? 'The ladder ignores this tournament completely.' : R.ladder === 'normal' ? 'Each tournament match moves people up and down your ladder by your normal ladder rules.' : `When the tournament ends, the winner moves up ${R.up} spot${R.up === 1 ? '' : 's'}. Nobody else moves.`}</p>
+    </div>` : ''}`;
 }
+async function tbeRecount(){
+  const t = TBE.cur, S = tbxSb(), el = TBE.full && TBE.full.querySelector('[data-r="rcmsg"]'); if(!t || !t.id || !S) return;
+  const say = (x, ok) => { if(el){ el.textContent = x; el.className = 'tbe-msg ' + (ok === false ? 'err' : ok ? 'ok' : ''); } };
+  TBE.info = await tbxLoadInfo(t);
+  const list = tbxMatchList(t, TBE.info).filter(m => (t.links || {})[m.key]);
+  const evs = [...new Set(list.map(m => (TBE.info[String(t.links[m.key].match_id)] || {}).event_id).filter(x => x != null))];
+  if(!evs.length){ say('None of this tournament’s matches are recorded yet.', true); return; }
+  const rr = await S.from('match_results').select('*').in('event_id', evs);
+  if(rr.error){ say(rr.error.message, false); return; }
+  const done = list.map(m => { const inf = TBE.info[String(t.links[m.key].match_id)] || {}; const row = (rr.data || []).find(r => String(r.event_id) === String(inf.event_id) && Number(r.slot) === Number(inf.slot)); return row ? { m, inf, row } : null; }).filter(Boolean);
+  if(!done.length){ say('None of this tournament’s matches are recorded yet.', true); return; }
+  if(!confirm('Recount ' + done.length + ' recorded match' + (done.length === 1 ? '' : 'es') + ' of "' + t.name + '" with the settings you have now?\n\nEach one is undone and recorded again, so it follows these Records and points settings. Recent form may list them in a different order. Run Record rules in Division Records afterwards to tidy that up.')) return;
+  const w = tbeW();
+  let n = 0;
+  for(const x of done){
+    say('Recounting ' + (n + 1) + ' of ' + done.length + '…');
+    const fallers = (() => { let f = x.row.fallers; if(typeof f === 'string'){ try{ f = JSON.parse(f); }catch(e){ f = []; } } return Array.isArray(f) ? f.map(String) : []; })();
+    const u = await w.rpc('undo_match_result', { p_event:x.inf.event_id, p_slot:x.inf.slot });
+    if(u.error){ say('Stopped at ' + x.m.label + ': ' + u.error.message, false); return; }
+    const a = tbxWcaArgs(t, t.links[x.m.key].match_id, TBE.info, x.inf.sides, Number(x.row.winner_idx));
+    const r = await w.rpc('wca_record_tourn', { p_event:x.inf.event_id, p_slot:x.inf.slot, p_winner_side:Number(x.row.winner_idx), p_fallers:fallers, p_rec:a.rec, p_points:a.points, p_win:a.win, p_loss:a.loss, p_hold:a.hold });
+    if(r.error){ say('Undid ' + x.m.label + ' but could not record it again: ' + r.error.message + '. Record it in Show Results.', false); return; }
+    n++;
+  }
+  say('Recounted ' + n + ' match' + (n === 1 ? '' : 'es') + '.', true);
+}
+
+/* ---------- winner bet ---------- */
+function tbeWinnerPick(t){ return tbxWinnerOf(t, TBE.info); }
 function tbeBetCardHTML(t){
   const st = t.winner_bets || 'off', win = tbeWinnerPick(t);
   const nameOf = p => p === -1 ? (t.champion && t.champion.name) : ((t.entrants[p] || {}).name || '?');
   const label = { off:'Not opened yet', open:'Open, fans can bet', closed:'Closed', settled:'Paid out' + (t.winner_pick != null ? ' (' + nameOf(Number(t.winner_pick)) + ' won)' : ''), void:'Refunded' }[st] || st;
-  const money = TBE.kind === 'promo' ? 'your promotion\u2019s money' : 'WCA money';
+  const money = TBE.kind === 'promo' ? 'your promotion’s money' : 'WCA money';
   return `<div class="tbe-card"><h3>Tournament winner bet</h3>
-    <p class="note">Fans pick who wins the whole thing and bet ${money} on it. It stays open through every round until you close it, or until the ${t.champion && t.champion.name ? 'title match' : 'Final'} gets a result. Each match's own bets work like any other match.</p>
+    <p class="note">Fans pick who wins the whole thing and bet ${money} on it. It stays open through every round until you close it, or until the ${t.champion && t.champion.name ? 'title match' : t.format === 'double' ? 'Grand Final' : 'Final'} gets a result. Each match's own bets work like any other match.</p>
     <div class="tbe-row" style="align-items:center"><b>Status: ${tbeEsc(label)}</b><span class="tbe-msg" data-r="board"></span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button type="button" data-bet="open"${st === 'open' || st === 'settled' || st === 'void' || !t.published ? ' disabled' : ''}>Open bets</button>
@@ -27321,7 +28220,7 @@ function tbeBetCardHTML(t){
       <button type="button" class="go" data-bet="settle"${(st === 'open' || st === 'closed') && win != null ? '' : ' disabled'}>Pay out${win != null ? ': ' + tbeEsc(nameOf(win)) + ' won' : ''}</button>
       <button type="button" class="bad" data-bet="void"${st === 'open' || st === 'closed' ? '' : ' disabled'}>Refund everyone</button>
     </div>
-    ${!t.published ? '<p class="note">Turn on Show on the site before opening bets.</p>' : ''}
+    ${!t.published ? '<p class="note">Turn on Show on the site in Setup before opening bets.</p>' : ''}
     ${(st === 'open' || st === 'closed') && win == null ? '<p class="note">Pay out unlocks once the bracket has a winner.</p>' : ''}
   </div>`;
 }
@@ -27332,10 +28231,10 @@ async function tbeBetAction(what){
   else if(what === 'settle'){
     const win = tbeWinnerPick(t); if(win == null) return;
     const nm = win === -1 ? t.champion.name : t.entrants[win].name;
-    if(!confirm('Pay out the tournament winner bets with ' + nm + ' as the winner? This can\u2019t be undone.')) return;
+    if(!confirm('Pay out the tournament winner bets with ' + nm + ' as the winner? This can’t be undone.')) return;
     r = await S.rpc('wca_tourn_settle', { p_tourn:t.id, p_pick:win });
   } else if(what === 'void'){
-    if(!confirm('Refund every tournament winner bet? This can\u2019t be undone.')) return;
+    if(!confirm('Refund every tournament winner bet? This can’t be undone.')) return;
     r = await S.rpc('wca_tourn_void', { p_tourn:t.id });
   }
   if(r && r.error){ tbeSay(/wca_tourn_/.test(r.error.message || '') && /does not exist|could not find/i.test(r.error.message || '') ? 'Run SUPABASE_UPDATE_tournaments_part2.sql in Supabase first.' : r.error.message, 'err'); return; }
@@ -27346,28 +28245,26 @@ async function tbeBetAction(what){
   tbeSay(what === 'open' ? 'Tournament winner bets are open.' : what === 'closed' ? 'Tournament winner bets are closed.' : what === 'settle' ? 'Paid out.' : 'Everyone was refunded.', 'ok');
 }
 async function tbeBoard(){
-  const t = TBE.cur, S = tbxSb(), el = TBE.box && TBE.box.querySelector('[data-r="board"]'); if(!t || !t.id || !S || !el) return;
+  const t = TBE.cur, S = tbxSb(), el = TBE.full && TBE.full.querySelector('[data-r="board"]'); if(!t || !t.id || !S || !el) return;
   try{ const r = await S.rpc('wca_tourn_board', { p_tourn:t.id }); const rows = (r && r.data) || []; if(rows.length){ const pot = rows.reduce((a, b) => a + Number(b.total), 0), n = rows.reduce((a, b) => a + Number(b.bettors), 0); el.textContent = n + (n === 1 ? ' bet, ' : ' bets, ') + pot.toLocaleString('en-US') + ' in total'; } }catch(e){}
 }
 function tbePreview(){
-  const host = TBE.box && TBE.box.querySelector('[data-r="pv"]'); if(!host) return;
-  const t = TBE.cur;
-  if(!t || (t.entrants || []).length < 2){ host.innerHTML = '<p class="note">Add at least two to preview.</p>'; return; }
+  const host = TBE.full && TBE.full.querySelector('[data-r="pvhost"]'); if(!host) return;
+  const t = TBE.cur, need = t.format === 'double' ? 3 : 2;
+  if(!t || (t.entrants || []).length < need){ host.innerHTML = `<p class="note">Add at least ${need} in Entrants to preview.</p>`; return; }
   tbxMount(host, Object.assign({}, t, { id:t.id || 'draft' }), { info:TBE.info, preview:true });
 }
+
+/* ---------- clicks and typing ---------- */
 function tbeWire(){
-  const box = TBE.box; if(!box) return;
-  box.onclick = async ev => {
+  const F = TBE.full; if(!F) return;
+  F.onclick = async ev => {
     const b = ev.target.closest('button'); if(!b || b.disabled) return;
-    const t = TBE.cur, d = b.dataset;
-    if(d.a === 'back'){ if(TBE.back) TBE.back(); return; }
-    if(d.a === 'new'){ TBE.cur = tbeNew(); TBE.info = {}; TBE.msg = ''; tbeDraw(); const n = box.querySelector('[data-k="name"]'); if(n) n.focus(); return; }
-    if(d.open){ TBE.cur = JSON.parse(JSON.stringify(TBE.list.find(x => String(x.id) === d.open))); TBE.msg = ''; TBE.info = await tbxLoadInfo(TBE.cur); tbeDraw(); return; }
-    if(d.a === 'list'){ TBE.cur = null; TBE.preview = false; tbeDraw(); return; }
-    if(d.a === 'preview'){ TBE.preview = !TBE.preview; tbeDraw(); return; }
-    if(!t) return;
+    const t = TBE.cur, d = b.dataset; if(!t) return;
+    if(d.a === 'close'){ if(TBE.saveT){ clearTimeout(TBE.saveT); await tbeSave(); } tbeFullClose(); return; }
+    if(d.sec){ TBE.sec = d.sec; tbeDraw(); const m = F.querySelector('[data-r="main"]'); if(m) m.scrollTop = 0; return; }
     if(d.a === 'add'){
-      const sel = box.querySelector('[data-r="addSel"]'), typed = box.querySelector('[data-r="addTyped"]');
+      const sel = F.querySelector('[data-r="addSel"]'), typed = F.querySelector('[data-r="addTyped"]');
       const pool = t.entrant_kind === 'tags' ? TBE.teams : TBE.roster;
       let e = null;
       const p = sel && sel.value ? pool.find(x => String(x.id) === sel.value) : null;
@@ -27384,100 +28281,118 @@ function tbeWire(){
     if(d.man){ const [key, i] = d.man.split(':'); t.manual = Object.assign({}, t.manual, { [key]:Number(i) }); tbeChanged(true); return; }
     if(d.clear){ const m = Object.assign({}, t.manual); delete m[d.clear]; t.manual = m; tbeChanged(true); return; }
     if(d.unlink){ const l = Object.assign({}, t.links); delete l[d.unlink]; t.links = l; tbeChanged(true); return; }
-    if(d.card){ const sel = box.querySelector(`[data-cardsel="${d.card}"]`); if(sel && sel.value) await tbeAddToCard(d.card, Number(sel.value)); return; }
+    if(d.card){ const sel = F.querySelector(`[data-cardsel="${d.card}"]`); if(sel && sel.value) await tbeAddToCard([d.card], Number(sel.value)); return; }
+    if(d.roundcard){
+      const sel = F.querySelector(`[data-roundsel="${CSS.escape(d.roundcard)}"]`); if(!sel || !sel.value) return;
+      const keys = tbxMatchList(t, TBE.info).filter(m => m.label.replace(/ \d+$/, '').replace(/,.*$/, '') === d.roundcard && !(t.links || {})[m.key] && m.w == null && m.kids.every(e => e != null)).map(m => m.key);
+      if(keys.length) await tbeAddToCard(keys, Number(sel.value));
+      return;
+    }
     if(d.bet){ await tbeBetAction(d.bet); return; }
-    if(d.a === 'resetb'){ t.links = {}; t.manual = {}; tbeChanged(true); return; }
+    if(d.a === 'recount'){ b.disabled = true; try{ await tbeRecount(); }finally{ b.disabled = false; } return; }
+    if(d.a === 'resetb'){ if(!confirm('Clear every card link and hand-set winner in this bracket?')) return; t.links = {}; t.manual = {}; tbeChanged(true); return; }
     if(d.a === 'delete'){
       if(!confirm('Delete "' + t.name + '"? Its matches stay on the show cards.')) return;
       const S = tbxSb(), r = await S.from('wca_tournaments').delete().eq('id', t.id);
       if(r.error){ tbeSay(tbeErr(r.error), 'err'); return; }
-      TBE.list = TBE.list.filter(x => x.id !== t.id); TBE.cur = null; tbeDraw(); return;
+      TBE.list = TBE.list.filter(x => x.id !== t.id); clearTimeout(TBE.saveT); TBE.saveT = null; tbeFullClose(); return;
     }
   };
-  box.oninput = ev => {
+  F.oninput = ev => {
     const t = TBE.cur, el = ev.target; if(!t) return;
-    if(el.dataset.k === 'name' || el.dataset.k === 'title_name'){ t[el.dataset.k] = el.value; tbeChanged(false); }
+    if(el.dataset.k === 'name' || el.dataset.k === 'title_name'){ t[el.dataset.k] = el.value; tbeChanged(false); if(el.dataset.k === 'name'){ const h = F.querySelector('.tbe-top-t b'); if(h) h.textContent = el.value || 'New tournament'; } }
     if(el.dataset.color != null){ const i = +el.dataset.color; if(t.entrants[i]){ t.entrants[i].color = el.value; tbeChanged(false); } }
+    if(el.dataset.rule && el.type === 'number'){
+      t.rules = Object.assign({}, tbxRules(t), { [el.dataset.rule]:el.value === '' ? (el.dataset.rule === 'max' ? '' : 0) : Number(el.value) });
+      const ex = F.querySelector('[data-r="example"]'); if(ex) ex.textContent = tbxRulesExample(t, tbxRules(t));
+      tbeChanged(false);
+    }
   };
-  box.onchange = ev => {
+  F.onchange = ev => {
     const t = TBE.cur, el = ev.target; if(!t) return;
     const k = el.dataset.k;
-    if(k === 'published' || k === 'counts_records' || k === 'contender_points'){ t[k] = el.checked; tbeChanged(false); return; }
-    if(k === 'format' || k === 'entrant_kind' || k === 'uneven' || k === 'view_mode'){ t[k] = el.value; tbeChanged(true); return; }
+    if(k === 'published'){ t[k] = el.checked; tbeChanged(false); return; }
+    if(k === 'format'){ t.format = el.value; if(t.format === 'double') t.uneven = 'byes'; tbeChanged(true); return; }
+    if(k === 'entrant_kind' || k === 'uneven' || k === 'view_mode'){ t[k] = el.value; tbeChanged(true); return; }
     if(k === 'champion'){
       const pool = t.entrant_kind === 'tags' ? TBE.teams : TBE.roster, p = pool.find(x => x.name === el.value);
       t.champion = el.value ? { name:el.value, image:(p && p.image) || '' } : null;
       tbeChanged(true); return;
     }
+    if(el.dataset.rule && el.tagName === 'SELECT'){ t.rules = Object.assign({}, tbxRules(t), { [el.dataset.rule]:el.value }); tbeChanged(true); return; }
     if(el.dataset.show != null){
       const id = Number(el.dataset.show), ids = (t.show_ids || []).map(Number).filter(x => x !== id);
       if(el.checked) ids.push(id);
       t.show_ids = ids; tbeChanged(false); return;
     }
-    if(el.dataset.color != null) tbeChanged(true);
+    if(el.dataset.color != null) tbeChanged(false);
   };
 }
-/* redraw = the bracket's shape or lineup changed */
+/* redraw = the bracket's shape, lineup or a choice changed */
 function tbeChanged(redraw){
-  if(redraw) tbeDraw();
-  else if(TBE.preview && TBE.cur) { clearTimeout(TBE.pvT); TBE.pvT = setTimeout(tbePreview, 600); }
+  if(redraw){ const m = TBE.full && TBE.full.querySelector('[data-r="main"]'), y = m ? m.scrollTop : 0; tbeDraw(); const m2 = TBE.full && TBE.full.querySelector('[data-r="main"]'); if(m2) m2.scrollTop = y; }
   clearTimeout(TBE.saveT);
   TBE.saveT = setTimeout(tbeSave, 700);
   tbeSay('Saving…', '');
 }
 async function tbeSave(){
+  TBE.saveT = null;
   const t = TBE.cur, S = tbxSb(); if(!t || !S) return;
   if(!String(t.name || '').trim()){ tbeSay('Give it a name to save it.', 'err'); return; }
-  const P0 = tbxPlan((t.entrants || []).length, t.uneven);
-  const row = { final_key:P0 ? ((t.champion && t.champion.name) ? 'title' : P0.L + '-0') : null, promotion_id:t.promotion_id, name:t.name.trim().slice(0, 120), format:t.format, entrant_kind:t.entrant_kind, uneven:t.uneven, view_mode:t.view_mode, champion:t.champion, title_name:(t.title_name || '').trim() || null, entrants:t.entrants, show_ids:t.show_ids || [], links:t.links || {}, manual:t.manual || {}, counts_records:!!t.counts_records, contender_points:!!t.contender_points, published:!!t.published };
+  const R = tbxRules(t);
+  t.counts_records = R.rec === 'normal'; t.contender_points = R.pts !== 'none';
+  const row = { final_key:tbxFinalKey(t), promotion_id:t.promotion_id, name:t.name.trim().slice(0, 120), format:t.format, entrant_kind:t.entrant_kind, uneven:t.format === 'double' ? 'byes' : t.uneven, view_mode:t.view_mode, champion:t.champion, title_name:(t.title_name || '').trim() || null, entrants:t.entrants, show_ids:t.show_ids || [], links:t.links || {}, manual:t.manual || {}, counts_records:t.counts_records, contender_points:t.contender_points, published:!!t.published, rules:R };
   const send = rw => t.id ? S.from('wca_tournaments').update(rw).eq('id', t.id).select('*') : S.from('wca_tournaments').insert(rw).select('*');
-  let r = await send(row);
-  if(r.error && /final_key/.test(r.error.message || '')){ delete row.final_key; r = await send(row); }   /* part 2 SQL not run yet */
+  let r = await send(row), warn = '';
+  if(r.error && /rules/.test(r.error.message || '')){ delete row.rules; r = await send(row); warn = ' Run the tournaments update SQL in Supabase to keep the Records and points choices.'; }
+  if(r.error && /final_key/.test(r.error.message || '')){ delete row.final_key; r = await send(row); }
   if(r.error){ tbeSay(tbeErr(r.error), 'err'); return; }
   const saved = (r.data || [])[0];
   if(saved){
     if(!t.id){ t.id = saved.id; TBE.list.unshift(saved); } else TBE.list = TBE.list.map(x => x.id === saved.id ? saved : x);
     TBX.cache = {};
   }
-  tbeSay('Saved', 'ok');
+  tbeSay(warn ? 'Saved.' + warn : 'Saved', warn ? 'err' : 'ok');
 }
-/* put a ready bracket match on a show's card, at the end of the card */
-async function tbeAddToCard(key, eventId){
+/* put ready bracket matches on a show's card, at the end of the card */
+async function tbeAddToCard(keys, eventId){
   const t = TBE.cur, S = tbxSb(); if(!t || !S) return;
   if(!t.id){ await tbeSave(); if(!t.id) return; }
-  const P = tbxPlan(t.entrants.length, t.uneven), res = tbxResults(t, P, TBE.info), tags = t.entrant_kind === 'tags';
-  let kids, label;
-  if(key === 'title'){ kids = [tbxEnt(P, res, P.L, 0), 'champ']; label = 'Title match'; }
-  else { const [k, j] = key.split('-').map(Number); kids = P.levels[k][j].kids.map(ci => tbxEnt(P, res, k - 1, ci)); label = tbxRoundName(P, k, j, tags); }
-  if(kids.some(e => e == null)){ tbeSay('That match is still waiting for an earlier winner.', 'err'); return; }
+  const tags = t.entrant_kind === 'tags', list = tbxMatchList(t, TBE.info);
   const who = e => e === 'champ' ? Object.assign({ members:[] }, t.champion) : t.entrants[e];
-  const type = kids.length === 3 ? (tags ? 'Tornado Tag' : 'Triple Threat') : (tags ? 'Tag Team' : 'Singles');
-  const title = (t.name + ': ' + label).slice(0, 120);
+  let added = 0, err = null;
   tbeSay('Adding to the card…', '');
-  let id = null, err = null;
-  try{
-    if(TBE.kind === 'promo'){
-      const last = await S.from('promotion_matches').select('slot').eq('event_id', eventId).order('slot', { ascending:false }).limit(1);
-      const slot = (((last.data || [])[0] || {}).slot || 0) + 1;
-      const sides = kids.map(e => { const x = who(e); return tags ? { name:x.name, members:(x.members || []).map(n => ({ id:null, name:n })) } : { name:'', members:[{ id:x.ref != null ? Number(x.ref) : null, name:x.name }] }; });
-      const r = await S.from('promotion_matches').insert({ event_id:eventId, promotion_id:TBE.pid, slot, match_type:type, title, sides, odds:[] }).select('id');
-      if(r.error) err = r.error; else id = (r.data || [])[0] && r.data[0].id;
-    } else {
-      const last = await S.from('event_matches').select('slot').eq('event_id', eventId).order('slot', { ascending:false }).limit(1);
-      const slot = (((last.data || [])[0] || {}).slot || 0) + 1;
-      const sides = kids.map(e => { const x = who(e); return tags ? { team_name:x.name, members:(x.members || []).slice() } : { team_name:'', members:[x.name] }; });
-      const r = await S.from('event_matches').insert({ event_id:eventId, slot, match_type:type, match_title:title, championship:key === 'title' ? (t.title_name || null) : null, sides }).select('id');
-      if(r.error) err = r.error; else id = (r.data || [])[0] && r.data[0].id;
-    }
-  }catch(e){ err = e; }
-  if(err || id == null){ tbeSay('Could not add it: ' + ((err && err.message) || 'no answer'), 'err'); return; }
-  t.links = Object.assign({}, t.links, { [key]:{ event_id:eventId, match_id:id } });
-  if(!(t.show_ids || []).map(String).includes(String(eventId))) t.show_ids = (t.show_ids || []).concat([eventId]);
-  const m = Object.assign({}, t.manual); delete m[key]; t.manual = m;
+  for(const key of keys){
+    const m = list.find(x => x.key === key); if(!m || m.kids.some(e => e == null)) continue;
+    const type = m.kids.length === 3 ? (tags ? 'Tornado Tag' : 'Triple Threat') : (tags ? 'Tag Team' : 'Singles');
+    const title = (t.name + ': ' + m.label).slice(0, 120);
+    let id = null;
+    try{
+      if(TBE.kind === 'promo'){
+        const last = await S.from('promotion_matches').select('slot').eq('event_id', eventId).order('slot', { ascending:false }).limit(1);
+        const slot = (((last.data || [])[0] || {}).slot || 0) + 1;
+        const sides = m.kids.map(e => { const x = who(e); return tags ? { name:x.name, members:(x.members || []).map(n => ({ id:null, name:n })) } : { name:'', members:[{ id:x.ref != null ? Number(x.ref) : null, name:x.name }] }; });
+        const r = await S.from('promotion_matches').insert({ event_id:eventId, promotion_id:TBE.pid, slot, match_type:type, title, sides, odds:[] }).select('id');
+        if(r.error) err = r.error; else id = (r.data || [])[0] && r.data[0].id;
+      } else {
+        const last = await S.from('event_matches').select('slot').eq('event_id', eventId).order('slot', { ascending:false }).limit(1);
+        const slot = (((last.data || [])[0] || {}).slot || 0) + 1;
+        const sides = m.kids.map(e => { const x = who(e); return tags ? { team_name:x.name, members:(x.members || []).slice() } : { team_name:'', members:[x.name] }; });
+        const r = await S.from('event_matches').insert({ event_id:eventId, slot, match_type:type, match_title:title, championship:key === 'title' ? (t.title_name || null) : null, sides }).select('id');
+        if(r.error) err = r.error; else id = (r.data || [])[0] && r.data[0].id;
+      }
+    }catch(e){ err = e; }
+    if(err || id == null) break;
+    t.links = Object.assign({}, t.links, { [key]:{ event_id:eventId, match_id:id } });
+    const man = Object.assign({}, t.manual); delete man[key]; t.manual = man;
+    added++;
+  }
+  if(added && !(t.show_ids || []).map(String).includes(String(eventId))) t.show_ids = (t.show_ids || []).concat([eventId]);
   TBE.info = await tbxLoadInfo(t);
   tbeDraw();
   await tbeSave();
-  tbeSay('Added to the end of ' + tbeShowName(eventId) + '’s card. Move it in the card editor if you want it somewhere else.', 'ok');
+  if(err) tbeSay((added ? 'Added ' + added + ', then stopped: ' : 'Could not add it: ') + ((err && err.message) || 'no answer'), 'err');
+  else tbeSay('Added ' + (added === 1 ? 'it' : added + ' matches') + ' to the end of ' + tbeShowName(eventId) + '’s card. Move ' + (added === 1 ? 'it' : 'them') + ' in the card editor if you want.', 'ok');
 }
 
 </script>
